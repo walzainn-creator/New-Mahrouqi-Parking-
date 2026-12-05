@@ -1,5 +1,5 @@
 // يعمل بدون إنترنت وبنفس السرعة: يُقدَّم كل شيء من الذاكرة المحلية فورًا، ثم يُحدَّث بصمت عند توفر الإنترنت.
-const C = 'pk-v2';
+const C = 'pk-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const EXCEL = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
 
@@ -27,8 +27,14 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const c = await caches.open(C);
     const hit = await c.match(r, { ignoreSearch: true });
-    const net = fetch(r).then(res => {
-      if (res && (res.ok || res.type === 'opaque')) c.put(r, res.clone());
+    const net = fetch(r).then(async res => {
+      if (res && (res.ok || res.type === 'opaque')) {
+        const oe = hit && hit.headers.get('etag'), ne = res.headers.get('etag');
+        c.put(r, res.clone());
+        if (hit && oe && ne && oe !== ne && (r.mode === 'navigate' || u.pathname.endsWith('index.html') || u.pathname.endsWith('/'))) {
+          (await self.clients.matchAll()).forEach(x => x.postMessage('upd'));
+        }
+      }
       return res;
     }).catch(() => null);
     if (hit) { e.waitUntil(net); return hit; }
