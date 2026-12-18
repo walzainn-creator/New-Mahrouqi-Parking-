@@ -62,20 +62,26 @@ button:active,.s:active,.r[data-a]:active,.c[data-a]:active{transform:scale(.95)
 .nbn{grid-column:1/-1;text-align:center;font-weight:700;color:#fff;background:#d64545;border-radius:12px;padding:9px;cursor:pointer;animation:nbl 1s ease-in-out infinite}
 .note-due{border:1px solid #ff5a5a;animation:nbl 1s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.s.nb,.nbn,.note-due{animation:none}}
-/* Wail Elzain signature — 3D gold ring that draws itself */
-#wz{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#1b2a4a 0,#070b14 72%);pointer-events:none;animation:wzFade .7s ease 3.7s forwards}
-#wz .wzb{width:min(64vw,280px);aspect-ratio:1;perspective:800px}
-.wz3d{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:wzTilt 7s ease-in-out infinite,wzPop .9s cubic-bezier(.2,.9,.3,1.2) both}
-.wzl{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.wzp{stroke-dasharray:503;stroke-dashoffset:503;animation:wzDraw 2.6s cubic-bezier(.5,0,.2,1) .5s forwards;filter:drop-shadow(0 0 6px #f1c04c88)}
-.wzs{transform-origin:100px 100px;animation:wzSpin 22s linear infinite}
-#wzf{display:block;margin:30px auto 10px;width:112px;aspect-ratio:1;perspective:520px}
-@keyframes wzDraw{to{stroke-dashoffset:0}}
-@keyframes wzSpin{to{transform:rotate(360deg)}}
-@keyframes wzTilt{0%,100%{transform:rotateX(14deg) rotateY(-26deg)}50%{transform:rotateX(-12deg) rotateY(26deg)}}
-@keyframes wzPop{from{opacity:0;scale:.55}to{opacity:1;scale:1}}
-@keyframes wzFade{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){#wz{display:none}.wz3d,.wzs{animation:none!important}.wzp{animation:none!important;stroke-dashoffset:0}}
+/* Wail Elzain signature v2 — letters rise + gold lines (no 3D, solid colours, stays visible) */
+#wz{direction:ltr;position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#16233f 0,#070b14 70%);pointer-events:none;animation:wzOut .6s ease 3.6s forwards}
+#wz .wzc{display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 6vw}
+#wz .wzby{font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.55em;color:#c9d3e6;opacity:0;animation:wzIn .7s ease .2s both;padding-inline-start:.55em}
+#wz .wzn{position:relative;display:flex;gap:.06em;font:900 clamp(30px,10vw,54px)/1 Georgia,"Times New Roman",serif;letter-spacing:.04em;color:#f3c552;text-shadow:0 1px 0 #fff2bf,0 2px 0 #b07a18,0 6px 18px #f1c04c55;overflow:hidden;padding:.12em .1em}
+#wz .wzn i{font-style:normal;display:inline-block;opacity:0;transform:translateY(.7em);animation:wzUp .55s cubic-bezier(.2,.8,.25,1) both}
+#wz .wzn .sp{width:.35em}
+#wz .wzn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);transform:skewX(-18deg);animation:wzShine 1s ease 2.1s both}
+#wz .wzl2{display:flex;align-items:center;gap:10px;width:min(78vw,340px)}
+#wz .wzl2 b{flex:1;height:2px;background:linear-gradient(90deg,transparent,#f1c04c);transform:scaleX(0);transform-origin:right;animation:wzLine .8s ease 1.4s both}
+#wz .wzl2 b:last-child{background:linear-gradient(270deg,transparent,#f1c04c);transform-origin:left}
+#wz .wzl2 em{width:9px;height:9px;background:#f1c04c;transform:rotate(45deg) scale(0);animation:wzDot .45s ease 1.25s both;box-shadow:0 0 10px #f1c04c}
+#wz .wzar{font:700 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#e8edf7;opacity:0;animation:wzIn .7s ease 2s both}
+@keyframes wzUp{to{opacity:1;transform:none}}
+@keyframes wzIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes wzLine{to{transform:scaleX(1)}}
+@keyframes wzDot{to{transform:rotate(45deg) scale(1)}}
+@keyframes wzShine{from{left:-60%}to{left:120%}}
+@keyframes wzOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#wz *,#wz *::after{animation:none!important;opacity:1!important;transform:none!important}#wz .wzl2 em{transform:rotate(45deg)!important}#wz .wzn::after{display:none}}
 /* ===== تصميم الأيقونات الجديد — Design Wail Elzain ===== */
 body{padding:0 12px calc(86px + env(safe-area-inset-bottom,0px))}
 header{position:sticky;top:0;z-index:4;margin:0 -12px 8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:color-mix(in srgb,var(--cd) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);box-shadow:0 2px 12px #1d3a6a14}
@@ -479,22 +485,15 @@ document.addEventListener('change',e=>{if(e.target.id==='w_out'&&W){wsave();W.zo
 (async()=>{try{dl=await window.claude?.use('downloads')}catch{dl=null}if(!dl&&!window.claude)dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;document.body.appendChild(a);a.click();a.remove()}}})();init().then(()=>{setTimeout(sbSync,300);setInterval(()=>{if(!document.hidden)sbSync()},RO?15000:30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbSync()});addEventListener('online',sbSync)});try{if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&!window.claude){navigator.serviceWorker.register('sw.js');navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='upd'){toast('تم تحديث التطبيق ✔');setTimeout(()=>{if(idle())location.reload()},1500)}})}}catch{}
 </script><script>
 (function(){
- function wzSVG(u){
-  var g='url(#g'+u+')',ext='',k,tt;
-  for(k=1;k<=6;k++){tt='translate('+(k*.45)+' '+(k*.7)+')';ext+='<text x="100" y="95" font-size="27" fill="#5a3a06" transform="'+tt+'">WAIL</text><text x="100" y="125" font-size="27" fill="#5a3a06" transform="'+tt+'">ELZAIN</text>';}
-  return '<div class="wz3d">'+
-   '<svg class="wzl" style="transform:translateZ(-16px)" viewBox="0 0 200 200"><defs><filter id="b'+u+'" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter></defs><circle cx="100" cy="108" r="80" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="12" filter="url(#b'+u+')"/></svg>'+
-   '<svg class="wzl" viewBox="0 0 200 200"><defs><linearGradient id="g'+u+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".45" stop-color="#f1c04c"/><stop offset="1" stop-color="#9a6410"/></linearGradient></defs>'+
-    '<circle cx="100" cy="100" r="80" fill="none" stroke="#ffffff" stroke-opacity=".12" stroke-width="9"/>'+
-    '<circle class="wzp" cx="100" cy="100" r="80" fill="none" stroke="'+g+'" stroke-width="9" stroke-linecap="round" transform="rotate(-90 100 100)"/>'+
-    '<circle cx="100" cy="100" r="67" fill="none" stroke="'+g+'" stroke-width="1.5" stroke-opacity=".8"/></svg>'+
-   '<svg class="wzl" style="transform:translateZ(14px)" viewBox="0 0 200 200"><defs><path id="t'+u+'" d="M100,100 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/></defs><g class="wzs"><text font-size="14.5" font-weight="700" letter-spacing="2" fill="'+g+'"><textPath href="#t'+u+'" textLength="318" lengthAdjust="spacing">DESIGNED BY WAIL ELZAIN \u2726</textPath></text></g></svg>'+
-   '<svg class="wzl" style="transform:translateZ(30px)" viewBox="0 0 200 200"><g text-anchor="middle" font-weight="900" style="font-family:Georgia,\'Times New Roman\',serif">'+ext+'<text x="100" y="95" font-size="27" fill="'+g+'" stroke="#fff6cf" stroke-width=".5">WAIL</text><text x="100" y="125" font-size="27" fill="'+g+'" stroke="#fff6cf" stroke-width=".5">ELZAIN</text></g></svg></div>';
+ function wzHTML(){
+  var t='WAIL ELZAIN',h='',d=.35,k,c;
+  for(k=0;k<t.length;k++){c=t[k];if(c===' '){h+='<i class="sp"></i>';continue}h+='<i style="animation-delay:'+d.toFixed(2)+'s">'+c+'</i>';d+=.08}
+  return '<div class="wzc"><div class="wzby">DESIGNED BY</div><div class="wzn">'+h+'</div><div class="wzl2"><b></b><em></em><b></b></div></div>';
  }
  try{
   var seen=false;try{seen=sessionStorage.getItem('wzs')==='1'}catch(e){}
   if(!seen){
-   document.body.insertAdjacentHTML('beforeend','<div id="wz" aria-hidden="true"><div class="wzb">'+wzSVG('s')+'</div></div>');
+   document.body.insertAdjacentHTML('beforeend','<div id="wz" aria-hidden="true">'+wzHTML()+'</div>');
    try{sessionStorage.setItem('wzs','1')}catch(e){}
    setTimeout(function(){var z=document.getElementById('wz');if(z)z.remove()},4700);
   }
