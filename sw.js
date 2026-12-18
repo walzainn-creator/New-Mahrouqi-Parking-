@@ -1,5 +1,5 @@
 // يعمل بدون إنترنت وبنفس السرعة: يُقدَّم كل شيء من الذاكرة المحلية فورًا، ثم يُحدَّث بصمت عند توفر الإنترنت.
-const C = 'pk-v6';
+const C = 'pk-v7';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const EXCEL = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
 
