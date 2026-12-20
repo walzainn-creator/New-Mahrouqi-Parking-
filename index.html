@@ -260,7 +260,7 @@ const lateDays=v=>{const D=due(v);if(new Date()<=D)return 0;return Math.max(0,Ma
 const over=v=>v.arrivalTime?new Date()>due(v):lateDays(v)>0;
 const dueToday=v=>!over(v)&&ymd(due(v))===today();
 const left=v=>{if(dueToday(v)&&!v.arrivalTime)return'يستحق اليوم';if(over(v)){const n=lateDays(v);return n?'متأخر '+n+' يوم':'انتهى الوقت'}const ms=due(v)-new Date();return v.arrivalTime?Math.floor(ms/864e5)+' يوم و '+Math.floor(ms%864e5/36e5)+' ساعة متبقية':Math.ceil(ms/864e5)+' يوم متبقي'};
-const inOut=v=>v.zone==='out',OUT_N=40,sepAcc=v=>v.zone==='out'||isBB(v);let zt='main',ofl='all';const APP_VER='2026-12-20-glass';
+const inOut=v=>v.zone==='out',OUT_N=40,sepAcc=v=>v.zone==='out'||isBB(v);let zt='main',ofl='all';const APP_VER='2026-12-20-glass2';
 const act=()=>V.filter(v=>!v.releasedAt),bySpot=z=>{const m={};act().forEach(v=>{if((z==='out')===(v.zone==='out'))m[v.spot]=v});return m},EXTRA=[{days:2,amount:1},{days:3,amount:1},{days:4,amount:1.5},{days:5,amount:2}],RT=()=>{const m=new Map(EXTRA.map(r=>[r.days,r]));S.rates.forEach(r=>m.set(r.days,r));return[...m.values()].sort((a,b)=>a.days-b.days)},rate=d=>(RT().find(r=>r.days==d)||{amount:0}).amount;
 const uid=()=>Math.random().toString(36).slice(2,10),r3=x=>Math.round(x*1000)/1000;
 const legacyAmt=v=>v.paidAmt!=null?(+v.paidAmt||0):(v.paid?(+v.price||0):0);
@@ -379,7 +379,7 @@ const SEC=()=>{const C=cnt(),A=act(),inc=(daily().find(x=>x.d===today())||{n:0,a
   {t:'set',n:'الإعدادات',i:'gear',c:'#475569',b:'',s:'الإعدادات والنسخ'}]};
 const tile=x=>`<button class="tl${x.hot?' hot':''}" ${x.a?`data-a=${x.a}`:`data-a=tab data-t=${x.t}`} style="--tc:${x.c}"><span class=tli>${x.lbl||ic(x.i)}</span><b class=tln>${x.n}</b><span class=tlb>${x.b}</span><small>${x.s}</small></button>`;
 const pageHead=(t,iconHtml,c)=>`<div class=ph><button class=phb data-a=tab data-t=home aria-label="رجوع">${ic('back')}</button><span class=phi style="--tc:${c}">${iconHtml}</span><h2>${t}</h2></div>`;
-const NAMES={'khalid85666@gmail.com':'خالد'};
+const NAMES={'khalid85666@gmail.com':'خالد','wail_business_ltd@proton.me':'أبو فارس','walzainn@gmail.com':'أبو فارس','walzainn+phone2@gmail.com':'أبو فارس'};
 const greetName=()=>{let e='';try{e=String((sbc()||{}).email||'').trim().toLowerCase()}catch{}return NAMES[e]||(RO?'خالد':'')};
 const greet=()=>{const h=new Date().getHours(),am=h>=4&&h<12,n=greetName(),dt=new Date().toLocaleDateString(L==='ar'?'ar-OM':L==='bn'?'bn':'en-GB',{weekday:'long',day:'numeric',month:'long'});return `<div class="grt ${am?'am':'pm'}"><span class=gri>${am?'☀️':'🌙'}</span><div><b>${am?'صباح الخير':'مساء الخير'}${n?' '+n:''}</b><small>${dt}</small></div></div>`};
 D.push(['صباح الخير','Good morning','সুপ্রভাত'],['مساء الخير','Good evening','শুভ সন্ধ্যা'],['خالد','Khalid','খালিদ']);D.sort((x,y)=>y[0].length-x[0].length);
