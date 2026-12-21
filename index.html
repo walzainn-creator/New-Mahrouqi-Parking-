@@ -237,6 +237,44 @@ header{padding-top:calc(8px + var(--sat))!important}
 @media(max-width:299px){.tls{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:900px){body{max-width:760px}}
 @media(max-height:520px){header{position:static}#nav{position:static;margin-top:12px}body{padding-bottom:calc(16px + var(--sab))!important}}
+/* ===== الملخص الشهري PDF (طباعة فقط) ===== */
+#print{display:none}
+@media print{@page{size:A4;margin:11mm 10mm 12mm}html,body{background:#fff!important;color:#111!important;height:auto!important;overflow:visible!important}body>*:not(#print){display:none!important}#print{display:block!important}}
+#print{font-family:'Tajawal','Cairo',Tahoma,sans-serif;color:#1a1a1a;direction:rtl;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:12px;line-height:1.5;text-align:right}
+#print .bsm{text-align:center;font-family:'Amiri','Traditional Arabic',serif;font-size:22px;color:#5a1d1a;margin:0 0 6px}
+#print .hd{display:flex;justify-content:space-between;align-items:center;border:1.5px solid #7b2e29;border-radius:10px;padding:9px 14px;background:linear-gradient(135deg,#fbf6ea,#fff)}
+#print .hd .co{font-size:19px;font-weight:900;color:#5a1d1a}
+#print .hd .en{font-size:10.5px;color:#9c7c1e;letter-spacing:.4px;direction:ltr;font-family:Georgia,serif}
+#print .hd .meta{text-align:left;font-size:11.5px;color:#333;line-height:1.7}
+#print .hd .meta b{color:#5a1d1a}
+#print .ttl{margin:10px 0 8px;text-align:center}
+#print .ttl span{display:inline-block;padding:5px 26px;border-radius:30px;background:#7b2e29;color:#fff;font-weight:900;font-size:15px;border:2px solid #d4af37}
+#print .intro{border:1px solid #d9c9a3;border-radius:9px;background:#fbf8f0;padding:7px 12px;margin-bottom:8px;text-align:justify}
+#print .intro b{color:#5a1d1a}
+#print .sumr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+#print .sumr div{border:1px solid #d9c9a3;border-radius:9px;padding:5px;text-align:center;background:#fbf8f0}
+#print .sumr div.h{background:#7b2e29;color:#fff;border-color:#7b2e29}
+#print .sumr small{display:block;font-size:10.5px;opacity:.85}
+#print .sumr strong{font-size:15px}
+#print h5{margin:8px 0 4px;font-size:13px;color:#5a1d1a;border-right:4px solid #d4af37;padding-right:8px}
+#print table{width:100%;border-collapse:collapse;margin-bottom:6px;font-size:11px}
+#print th{background:#7b2e29;color:#fff;padding:4px;border:1px solid #5a1d1a;font-weight:800;text-align:center}
+#print td{padding:3px 4px;border:1px solid #cdbb94;text-align:center;background:#fff;color:#1a1a1a}
+#print td.l{text-align:right}
+#print tr:nth-child(even) td{background:#fcf9f2}
+#print tr.tot td{background:#5a1d1a!important;color:#fff;font-weight:900;border-color:#5a1d1a}
+#print .days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#print .days table{margin-bottom:0}
+#print .none{border:1px solid #d9c9a3;border-radius:9px;padding:6px;text-align:center;margin-bottom:6px}
+#print .bye{text-align:center;font-family:'Amiri','Traditional Arabic',serif;font-size:15px;color:#5a1d1a;margin:8px 0 4px}
+#print .sigs{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px;font-size:11px}
+#print .sigs>div{text-align:center;min-width:34%}
+#print .sigs .ln{border-top:1px solid #333;margin-top:26px;padding-top:3px;font-weight:800}
+#print table{background:#fff!important;border-radius:0!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+#print .sumr small{color:inherit!important}
+#print .sumr div,#print .intro,#print .hd,#print .none{box-shadow:none!important}
+@media print{html::before,html::after,body::before,body::after{display:none!important;content:none!important}html,body{background:#fff!important;background-image:none!important}}
+#print .pf{margin-top:8px;border-top:2px solid #7b2e29;padding-top:4px;display:flex;justify-content:space-between;font-size:10px;color:#555}
 </style><script>/* لون الخلفية يتغير كل أسبوع (بتوقيت مسقط، يبدأ الأسبوع الاثنين) */
 (function(){try{var P=[[[70,100,220],[150,52,44],[40,170,170]],[[30,170,120],[20,90,150],[200,170,60]],[[230,150,50],[150,52,44],[40,120,170]],[[20,150,190],[30,80,170],[60,190,140]],[[200,70,90],[120,50,40],[230,160,80]],[[60,150,110],[160,90,50],[70,120,200]],[[240,110,70],[190,60,90],[240,190,80]],[[50,90,230],[20,130,150],[90,170,230]]];
 var w=Math.floor((Date.now()+4*36e5-4*864e5)/(7*864e5)),p=P[((w%P.length)+P.length)%P.length],r=document.documentElement.style;
@@ -281,7 +319,7 @@ const lateDays=v=>{const D=due(v);if(new Date()<=D)return 0;return Math.max(0,Ma
 const over=v=>v.arrivalTime?new Date()>due(v):lateDays(v)>0;
 const dueToday=v=>!over(v)&&ymd(due(v))===today();
 const left=v=>{if(dueToday(v)&&!v.arrivalTime)return'يستحق اليوم';if(over(v)){const n=lateDays(v);return n?'متأخر '+n+' يوم':'انتهى الوقت'}const ms=due(v)-new Date();return v.arrivalTime?Math.floor(ms/864e5)+' يوم و '+Math.floor(ms%864e5/36e5)+' ساعة متبقية':Math.ceil(ms/864e5)+' يوم متبقي'};
-const inOut=v=>v.zone==='out',OUT_N=40,sepAcc=v=>v.zone==='out'||isBB(v);let zt='main',ofl='all';const APP_VER='2026-12-21-bp5';
+const inOut=v=>v.zone==='out',OUT_N=40,sepAcc=v=>v.zone==='out'||isBB(v);let zt='main',ofl='all';const APP_VER='2026-12-21-ms1';
 const act=()=>V.filter(v=>!v.releasedAt),bySpot=z=>{const m={};act().forEach(v=>{if((z==='out')===(v.zone==='out'))m[v.spot]=v});return m},EXTRA=[{days:2,amount:1},{days:3,amount:1},{days:4,amount:1.5},{days:5,amount:2}],RT=()=>{const m=new Map(EXTRA.map(r=>[r.days,r]));S.rates.forEach(r=>m.set(r.days,r));return[...m.values()].sort((a,b)=>a.days-b.days)},rate=d=>(RT().find(r=>r.days==d)||{amount:0}).amount;
 const uid=()=>Math.random().toString(36).slice(2,10),r3=x=>Math.round(x*1000)/1000;
 const legacyAmt=v=>v.paidAmt!=null?(+v.paidAmt||0):(v.paid?(+v.price||0):0);
@@ -416,11 +454,11 @@ const vDebt=()=>{const D=debtors();return pageHead('غير المسددين ('+D
 const vArch=()=>pageHead('الأرشيف',ic('box'),'#64748b')+`<input id=q class=sb inputmode=search placeholder="🔍 ابحث في الأرشيف: رقم السيارة أو الاسم أو الموقف" value="${esc(q)}"><div id=ar>${arList()}</div>`;
 function vSumP(dd){const unp=unpaidSum(),t=today(),mo=t.slice(0,7),tot=pays().reduce((s,p)=>s+p.a,0),mon=pays0().filter(p=>p.d.startsWith(mo)).reduce((s,p)=>s+p.a,0),inc=dd.find(x=>x.d===t)||{n:0,a:0};
  return pageHead('الملخص',ic('chart'),'#1f9d55')+`<div class=bt><div class=c data-a=day data-d=${today()} style="cursor:pointer"><small>دخل اليوم</small><b>${money(inc.a)}</b><small>${inc.n} مبلغ${bpTxt()}</small></div><div class=c><small>دخل الشهر</small><b>${money(mon)}</b></div></div><h3>المبالغ في سجلات التطبيق</h3><div class=bt><div class=c><small>المستلم</small><b class=ok>${money(tot)}</b></div><div class=c><small>المتبقي (غير مدفوع)</small><b class=wa>${money(unp)}</b></div></div><h3>الرصيد الافتتاحي (قبل التطبيق)</h3><div class=bt><div class=c><small>مستلم سابقاً</small><b>${money(S.open.paid)}</b></div><div class=c><small>متبقي سابقاً</small><b>${money(S.open.unpaid)}</b></div></div><h3>الإجمالي الكلي</h3><div class=bt><div class=c><small>إجمالي المستلم</small><b class=ok>${money(tot+(+S.open.paid||0))}</b></div><div class=c><small>إجمالي المتبقي</small><b class=wa>${money(unp+(+S.open.unpaid||0))}</b></div></div>
- <h3>التقارير والنسخ</h3><div class=bt><button class=b data-a=excel>📊 نسخة Excel</button><button class=b data-a=waSum>💬 تقرير واتساب</button></div>
+ <h3>التقارير والنسخ</h3><div class=bt><button class=b data-a=excel>📊 نسخة Excel</button><button class=b data-a=waSum>💬 تقرير واتساب</button><button class=b data-a=msum>📄 ملخص شهري PDF</button></div>
  <h3>سجل الأيام</h3><label>اختر تاريخاً لعرض سياراته<input type=date id=dp></label><table><tr><th>التاريخ</th><th>السيارات</th><th>داخل الآن</th><th>عدد المبالغ</th><th>المبلغ (ر.ع.)</th></tr>${(()=>{const dr=dayRows(),T=(f,k)=>dr.reduce((a,x)=>a+x[f][k],0),c=T('m','c'),n=T('m','i');return dr.map(x=>`<tr data-a=day data-d=${x.d} style="cursor:pointer"><td>${x.d}</td><td><b>${x.m.c}</b>${dsx(x.b.c,x.o.c)}</td><td>${x.m.i}${dsx(x.b.i,x.o.i)}</td><td>${x.m.n}${dsx(x.b.n,x.o.n)}</td><td>${money(x.m.a)}${dsx(x.b.a,x.o.a,money)}</td></tr>`).join('')+`<tr style="font-weight:700"><td>الإجمالي</td><td>${c}${dsx(T('b','c'),T('o','c'))}</td><td>${n}${dsx(T('b','i'),T('o','i'))}</td><td></td><td></td></tr>`})()}</table>`}
 function vSet(){Promise.resolve().then(stgUpdate);
  return pageHead('الإعدادات',ic('gear'),'#475569')+`<div class=card><button class="srow" data-a=cloud>☁ <span>الربط السحابي</span><small>${esc($('#st').textContent)}</small></button>${instBtn()}${'Notification' in window&&Notification.permission==='default'?'<button class=b2 data-a=ntf>تفعيل إشعارات الجهاز</button>':''}</div>
- <h3>التقارير والنسخ</h3><div class=bt><button class=b data-a=excel>📊 نسخة Excel</button><button class=b data-a=waSum>💬 تقرير واتساب</button><button class=b2 data-a=imp>⬆ استيراد نسخة</button><button class=b2 data-a=exp>⬇ نسخة احتياطية</button></div>
+ <h3>التقارير والنسخ</h3><div class=bt><button class=b data-a=excel>📊 نسخة Excel</button><button class=b data-a=waSum>💬 تقرير واتساب</button><button class=b data-a=msum>📄 ملخص شهري PDF</button><button class=b2 data-a=imp>⬆ استيراد نسخة</button><button class=b2 data-a=exp>⬇ نسخة احتياطية</button></div>
  <h3>مواقف شركة BP</h3><div class="bbs card"><label>أرقام المواقف (مثال: 1-10, 15)<input id=bbin value="${compactSp(BB())}"></label><button class=b2 data-a=bbset>حفظ</button></div><div id=stg class=mu style="margin:10px 0"></div>`}
 function goTab(t){if(t===tab)return;if(t==='home'&&history.state&&history.state.pk){history.back();return}const was=tab;tab=t;try{if(t!=='home'){if(was==='home')history.pushState({pk:1,t},'');else history.replaceState({pk:1,t},'')}}catch{}render();scrollTo(0,0)}
 addEventListener('popstate',e=>{const t=(e.state&&e.state.t)||'home';if($('#ov')&&$('#ov').classList.contains('on')){try{close()}catch{}}if(tab!==t){tab=t;render();scrollTo(0,0)}});
@@ -461,7 +499,7 @@ const bbText=()=>{const L=V.filter(isBB),P=paysB(),u=L.filter(v=>rem(v)>0);retur
 async function stgUpdate(){const e=$('#stg');if(!e)return;try{const est=await navigator.storage?.estimate?.(),per=await navigator.storage?.persisted?.(),mb=x=>(x/1048576).toFixed(1);e.innerHTML='v'+APP_VER+' · '+tr('💾 التخزين')+': '+V.length+' '+tr('سجل')+(est?' · '+mb(est.usage||0)+' / '+mb(est.quota||0)+' MB':'')+(per===false?' · <a data-a=persist style="color:var(--pr);cursor:pointer">'+tr('طلب تخزين دائم')+'</a>':per?' · ✔ '+tr('تخزين دائم'):'')}catch(x){}}
 function vSum(dd){Promise.resolve().then(stgUpdate);const unp=unpaidSum(),t=today(),mo=t.slice(0,7),tot=pays().reduce((s,p)=>s+p.a,0),mon=pays0().filter(p=>p.d.startsWith(mo)).reduce((s,p)=>s+p.a,0),inc=dd.find(x=>x.d===t)||{n:0,a:0};
  return `<div class=bt><div class=c data-a=day data-d=${today()} style="cursor:pointer"><small>دخل اليوم</small><b>${money(inc.a)}</b><small>${inc.n} مبلغ${bpTxt()}</small></div><div class=c><small>دخل الشهر</small><b>${money(mon)}</b></div></div><h3>المبالغ في سجلات التطبيق</h3><div class=bt><div class=c><small>المستلم</small><b class=ok>${money(tot)}</b></div><div class=c><small>المتبقي (غير مدفوع)</small><b class=wa>${money(unp)}</b></div></div><h3>الرصيد الافتتاحي (قبل التطبيق)</h3><div class=bt><div class=c><small>مستلم سابقاً</small><b>${money(S.open.paid)}</b></div><div class=c><small>متبقي سابقاً</small><b>${money(S.open.unpaid)}</b></div></div><h3>الإجمالي الكلي</h3><div class=bt><div class=c><small>إجمالي المستلم</small><b class=ok>${money(tot+(+S.open.paid||0))}</b></div><div class=c><small>إجمالي المتبقي</small><b class=wa>${money(unp+(+S.open.unpaid||0))}</b></div></div>
- ${lateBox()}${leftBox()}${bbBox()}${outBox()}<div class=bt style="margin:10px 0"><button class=b data-a=excel>📊 نسخة Excel</button><button class=b data-a=waSum>💬 تقرير واتساب</button><button class=b2 data-a=imp>⬆ استيراد نسخة</button><button class=b2 data-a=exp>⬇ نسخة احتياطية</button></div>
+ ${lateBox()}${leftBox()}${bbBox()}${outBox()}<div class=bt style="margin:10px 0"><button class=b data-a=excel>📊 نسخة Excel</button><button class=b data-a=waSum>💬 تقرير واتساب</button><button class=b data-a=msum>📄 ملخص شهري PDF</button><button class=b2 data-a=imp>⬆ استيراد نسخة</button><button class=b2 data-a=exp>⬇ نسخة احتياطية</button></div>
  ${(()=>{const D=debtors();return `<h3>غير المسددين (${D.length})</h3>`+(D.length?`<div style="max-height:50vh;overflow:auto">${D.map(x=>`<div class=r data-a=debt data-p="${esc(x.plate)}"><span class=bd>${esc(x.plate)}</span><div><b>${esc(x.name)||'—'}</b>${x.inside?' · داخل الموقف':''}<br><small>${x.n} زيارة · منذ ${x.old}</small></div><span class=wa>${money(x.t)}</span></div>`).join('')}</div>`:'<p class=mu>لا توجد ديون</p>')})()}<h3>مواقف شركة BP</h3><div class=bbs><label>أرقام المواقف (مثال: 1-10, 15)<input id=bbin value="${compactSp(BB())}"></label><button class=b2 data-a=bbset>حفظ</button></div><div id=stg class=mu style="margin:10px 0"></div><h3>سجل الأيام</h3><label>اختر تاريخاً لعرض سياراته<input type=date id=dp></label><table><tr><th>التاريخ</th><th>السيارات</th><th>داخل الآن</th><th>عدد المبالغ</th><th>المبلغ (ر.ع.)</th></tr>${(()=>{const dr=dayRows(),T=(f,k)=>dr.reduce((a,x)=>a+x[f][k],0),c=T('m','c'),n=T('m','i');return dr.map(x=>`<tr data-a=day data-d=${x.d} style="cursor:pointer"><td>${x.d}</td><td><b>${x.m.c}</b>${dsx(x.b.c,x.o.c)}</td><td>${x.m.i}${dsx(x.b.i,x.o.i)}</td><td>${x.m.n}${dsx(x.b.n,x.o.n)}</td><td>${money(x.m.a)}${dsx(x.b.a,x.o.a,money)}</td></tr>`).join('')+`<tr style="font-weight:700"><td>الإجمالي</td><td>${c}${dsx(T('b','c'),T('o','c'))}</td><td>${n}${dsx(T('b','i'),T('o','i'))}</td><td></td><td></td></tr>`})()}</table>`}
 let W=null;
 function wiz(sp,zone){const Z=zone==='out'?'out':'main',M=bySpot(Z);let f=sp;if(!f)for(let i=1;i<=(Z==='out'?OUT_N:S.capacity);i++)if((Z==='out'||(!S.maint.includes(i)&&!BB().includes(i)))&&!M[i]){f=i;break}
@@ -528,6 +566,49 @@ function waSheet(t){t=tr(t);sheet(`<h3>مشاركة عبر واتساب</h3><tex
 const recText=v=>`🅿️ *إيصال موقف*\n🚗 السيارة: ${v.plate}\n📍 الموقف رقم: ${v.spot}${v.customerName?'\n👤 الاسم: '+v.customerName:''}\n📅 الحضور: ${dstr(arr(v),!!v.arrivalTime)}\n⏳ المغادرة: ${dstr(due(v),!!v.arrivalTime)}\n💰 المبلغ: ${money(v.price)} ر.ع — ${v.paid?'تم الدفع ✅':'لم يتم الدفع ❌'}`;
 function sumText(){const P=pays().filter(p=>p.d===today());return sumText0()+(P.length?'\n\n💵 مدفوعات اليوم:\n'+P.map(p=>'• '+p.v.plate+' (موقف '+p.v.spot+'): '+money(p.a)).join('\n'):'')}
 function sumText0(){const C=cnt(),A=act(),dd=daily(),inc=dd.find(x=>x.d===today())||{n:0,a:0};return `🅿️ *تقرير المواقف* — ${today()}\n💰 دخل اليوم: *${money(inc.a)} ر.ع* (${inc.n} مبلغ)\n🚗 مشغول: ${C.occ} | متاح: ${C.free} | صيانة: ${C.mt}\n⏰ متأخرون: ${A.filter(over).length}\n💵 غير مدفوع: ${money(unpaidSum())} ر.ع\n🏢 BP: ${V.filter(isBB).length} سيارة | مدفوع ${money(paysB().reduce((s,p)=>s+p.a,0))} | غير مدفوع ${money(unpaidOf(V.filter(isBB)))} ر.ع`}
+
+/* ===== الملخص الشهري PDF: صفحة واحدة لكل شهر (عرض فقط، لا يغيّر البيانات) ===== */
+const catK=v=>isBB(v)?'bp':(inOut(v)?'op':'mn');
+function monthStats(mk){
+ const inM=d=>(d||'').startsWith(mk),R={mn:0,bp:0,op:0},N={mn:0,bp:0,op:0},cars={mn:[],bp:[],op:[]},days={};
+ pays0().forEach(p=>{if(!inM(p.d))return;const k=catK(p.v);R[k]+=p.a;N[k]++;(days[p.d]??={a:0,c:0}).a+=p.a});
+ V.forEach(v=>{if(inM(v.arrivalDate)){cars[catK(v)].push(v);(days[v.arrivalDate]??={a:0,c:0}).c++}});
+ const C={};['mn','bp','op'].forEach(k=>C[k]={n:cars[k].length,price:r3(cars[k].reduce((s,v)=>s+(+v.price||0),0)),rec:r3(R[k]),pays:N[k],unp:r3(unpaidOf(cars[k]))});
+ const T={n:0,price:0,rec:0,pays:0,unp:0};Object.values(C).forEach(c=>Object.keys(T).forEach(k=>T[k]=r3(T[k]+c[k])));
+ return{C,T,days:Object.keys(days).sort().map(d=>({d,...days[d]}))}
+}
+const MON_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const monLbl=k=>{const[y,m]=k.split('-').map(Number);return MON_AR[m-1]+' '+y};
+function monthSheet(){
+ let to='خالد بن راشد المحروقي';try{to=localStorage.pk_to||to}catch(e){}
+ const d=new Date(),opts=[];for(let i=0;i<18;i++){const x=new Date(d.getFullYear(),d.getMonth()-i,1),k=x.getFullYear()+'-'+pad(x.getMonth()+1);opts.push(`<option value="${k}">${monLbl(k)}${i?'':' (الحالي)'}</option>`)}
+ sheet(`<h3>📄 الملخص الشهري PDF</h3><div style="color:var(--mu);font-size:13px;margin-bottom:8px">صفحة واحدة مرتبة وموجزة للشهر الذي تختاره (كل السيارات: رئيسي وBP وout-P).</div>
+ <label>الشهر<select id=ms_m>${opts.join('')}</select></label><label>موجّه إلى السيد/<input id=ms_to value="${esc(to)}"></label>
+ <button class=b data-a=msgo style="margin-top:10px;width:100%">📄 إنشاء PDF</button><button class=b2 data-a=close style="margin-top:8px;width:100%">إغلاق</button>`)
+}
+function monthDoc(mk,to){
+ const{C,T,days}=monthStats(mk),dt=new Date(),m=monLbl(mk),row=(n,c)=>`<tr><td class=l>${n}</td><td>${c.n}</td><td>${money(c.price)}</td><td>${money(c.rec)}</td><td>${money(c.unp)}</td></tr>`;
+ const dh=(()=>{try{return new Intl.DateTimeFormat('ar-OM-u-ca-islamic-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(dt)}catch(e){return''}})();
+ const per=Math.ceil(days.length/3)||1,grp=[0,1,2].map(i=>days.slice(i*per,(i+1)*per)).filter(g=>g.length);
+ const dayTbl=g=>`<table><tr><th>اليوم</th><th>سيارات</th><th>الدخل</th></tr>${g.map(x=>`<tr><td>${x.d.slice(8)}</td><td>${x.c||'—'}</td><td>${x.a?money(x.a):'—'}</td></tr>`).join('')}</table>`;
+ return `<div class=bsm>بسم الله الرحمن الرحيم</div>
+ <div class=hd><div><div class=co>🅿️ مواقف المحروقي</div><div class=en>Al Mahrouqi Car Parking</div></div><div class=meta><div><b>التاريخ:</b> ${ymd(dt)}</div>${dh?`<div><b>الموافق:</b> ${esc(dh)}</div>`:''}</div></div>
+ <div class=ttl><span>الملخص الشهري – ${m}</span></div>
+ <div class=intro>الحمد لله رب العالمين، والصلاة والسلام على نبينا محمد وآله وصحبه أجمعين. تتقدم إدارة <b>مواقف المحروقي</b> ${to?`إلى السيد/ <b>${esc(to)}</b> – حفظه الله ورعاه – `:''}بملخص أعمال شهر <b>${m}</b>، وفيه خلاصة الدخل والسيارات والمبالغ غير المسددة في صفحة واحدة، سائلين المولى التوفيق والسداد.</div>
+ <div class=sumr><div class=h><small>دخل الشهر (ر.ع)</small><strong>${money(T.rec)}</strong></div><div><small>سيارات حضرت في الشهر</small><strong>${T.n}</strong></div><div><small>عدد المبالغ المستلمة</small><strong>${T.pays}</strong></div><div><small>غير المدفوع من سيارات الشهر</small><strong>${money(T.unp)}</strong></div></div>
+ <h5>أولاً: ملخص الحسابات</h5>
+ <table><tr><th>الحساب</th><th>سيارات الشهر</th><th>قيمة أجورها</th><th>المستلم في الشهر</th><th>غير المدفوع</th></tr>${row('الرئيسي',C.mn)}${row('BP',C.bp)}${row('out-P',C.op)}<tr class=tot><td class=l>الإجمالي (ر.ع)</td><td>${T.n}</td><td>${money(T.price)}</td><td>${money(T.rec)}</td><td>${money(T.unp)}</td></tr></table>
+ <h5>ثانياً: الحركة اليومية</h5>
+ ${grp.length?`<div class=days>${grp.map(dayTbl).join('')}</div>`:'<div class=none>لا توجد حركة في هذا الشهر</div>'}
+ <div class=bye>والله ولي التوفيق</div>
+ <div class=sigs><div><div>إعداد</div><div class=ln>التوقيع</div></div><div><div>الإدارة</div><div class=ln>التوقيع</div></div></div>
+ <div class=pf><span>مواقف المحروقي</span><span>صدر بتاريخ ${ymd(dt)}</span><span>تصميم Wail Elzain</span></div>`
+}
+function printMonth(mk,to){
+ let p=document.getElementById('print');if(!p){p=document.createElement('div');p.id='print';document.body.appendChild(p)}
+ p.innerHTML=monthDoc(mk,to);const old=document.title;document.title='الملخص الشهري - '+monLbl(mk);
+ setTimeout(()=>{window.print();setTimeout(()=>{document.title=old},1500)},350)
+}
 let saving=0;
 async function saveForm(id){if(saving)return;const g=k=>$('#f_'+k).value.trim(),old=V.find(x=>x.id===id),plate=g('plate');if(!plate)return toast('أدخل رقم السيارة');if(!g('date'))return toast('أدخل تاريخ الحضور');
  const v={...(old||{}),id:id||crypto.randomUUID(),plate,customerName:g('name'),customerId:old?old.customerId||'':'',phone:g('phone'),arrivalDate:g('date'),arrivalTime:g('time'),days:+g('days'),price:+g('price')||0,spot:+g('spot'),releasedAt:old?.releasedAt||null,lateFee:+(old?g('fee'):0)||0};
@@ -579,7 +660,7 @@ else if(a==='wack'&&W){W.ack=true;wnext()}else if(a==='wb0'&&W)wstep();else if(a
  else if(a==='del'&&v){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=tr('اضغط مرة أخرى للتأكيد');return}if(await del(id)){close();toast('تم الحذف')}}
  else if(a==='unrel'&&v){if(bySpot(v.zone)[v.spot])return toast('الموقف مشغول بسيارة أخرى');v.releasedAt=null;delete v.approx;if(await put(v))detail(v)}
  else if(a==='rel'&&v){v.releasedAt=new Date().toISOString();delete v.approx;if(await put(v)){close();toast('تم تسليم السيارة وحُفظت في الأرشيف')}}
- else if(a==='wa'&&v)waSheet(recText(v));else if(a==='waSum')waSheet(sumText());
+ else if(a==='wa'&&v)waSheet(recText(v));else if(a==='waSum')waSheet(sumText());else if(a==='msum')monthSheet();else if(a==='msgo'){const mk=$('#ms_m').value,to=$('#ms_to').value.trim();try{localStorage.pk_to=to}catch(e){}close();printMonth(mk,to)}
  else if(a==='copy'){const t=$('#wt');t.select();try{await navigator.clipboard.writeText(t.value)}catch{document.execCommand('copy')}toast('تم النسخ')}
  else if(a==='excel')excel();else if(a==='waBB')waSheet(bbText());else if(a==='cloud')cloudSheet();else if(a==='conf')conflictSheet();else if(a==='mdup')mergeDups();else if(a==='waLeft')waSheet(leftText());else if(a==='sbsave')sbSave();else if(a==='sbnow')sbNow();else if(a==='sboff')sbOff();else if(a==='impgo')runImport(b.dataset.m==='r');else if(a==='bbf'){bbf=b.dataset.f;render()}else if(a==='imp')$('#fi').click();
  else if(a==='exp'){if(!dl)return toast('التحميل غير متاح هنا');try{await dl.save({filename:'نسخة-احتياطية-'+today()+'.json',data:JSON.stringify({app:'pk2',settings:S,visits:V})})}catch{toast('لم يتم حفظ الملف')}}});
