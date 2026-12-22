@@ -4,10 +4,10 @@
    مهم: كل تطبيقات walzainn-creator.github.io تتشارك نفس ذاكرة المتصفح،
    لذلك هذا الملف يحذف ذاكرته القديمة فقط ولا يلمس ذاكرة أي تطبيق آخر. */
 const PREFIX = "pk-";                 // بادئة خاصة بهذا التطبيق فقط
-const CACHE = "pk-v11";                   // ملفات التطبيق (غيّر الرقم عند كل تحديث)
+const CACHE = "pk-v12";                   // ملفات التطبيق (غيّر الرقم عند كل تحديث)
 const RT = "pk-rt";                         // المكتبات والخطوط الخارجية
 const KEEP = [CACHE, RT].concat([]);
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CORE = ["./", "./index.html", "./card.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 const EXTERNAL = ["https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"];
 const STATIC_HOSTS = /^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)$/;
 const NET_TIMEOUT = 3500;                  // إن كان الإنترنت ضعيفاً: افتح النسخة المحفوظة بعد 3.5 ثانية
@@ -122,4 +122,5 @@ self.addEventListener('fetch', e => {
   // أي طلب خارجي آخر (سحابة، عدّادات، API) يذهب للإنترنت كما هو
 });
 
-function special(e, req, url) { return null; }
+// صفحة بطاقة العميل تُفتح من الإنترنت دائماً ولا تدخل في مقارنة تحديث التطبيق
+function special(e, req, url) { return url.origin === location.origin && /\/card\.html$/.test(url.pathname) ? false : null; }
