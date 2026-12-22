@@ -323,7 +323,7 @@ const lateDays=v=>{const D=due(v);if(new Date()<=D)return 0;return Math.max(0,Ma
 const over=v=>v.arrivalTime?new Date()>due(v):lateDays(v)>0;
 const dueToday=v=>!over(v)&&ymd(due(v))===today();
 const left=v=>{if(dueToday(v)&&!v.arrivalTime)return'يستحق اليوم';if(over(v)){const n=lateDays(v);return n?'متأخر '+n+' يوم':'انتهى الوقت'}const ms=due(v)-new Date();return v.arrivalTime?Math.floor(ms/864e5)+' يوم و '+Math.floor(ms%864e5/36e5)+' ساعة متبقية':Math.ceil(ms/864e5)+' يوم متبقي'};
-const inOut=v=>v.zone==='out',OUT_N=40,sepAcc=v=>v.zone==='out'||isBB(v);let zt='main',ofl='all';const APP_VER='2026-12-22-short1';
+const inOut=v=>v.zone==='out',OUT_N=40,sepAcc=v=>v.zone==='out'||isBB(v);let zt='main',ofl='all';const APP_VER='2026-12-22-short2';
 const act=()=>V.filter(v=>!v.releasedAt),bySpot=z=>{const m={};act().forEach(v=>{if((z==='out')===(v.zone==='out'))m[v.spot]=v});return m},EXTRA=[{days:2,amount:1},{days:3,amount:1},{days:4,amount:1.5},{days:5,amount:2}],RT=()=>{const m=new Map(EXTRA.map(r=>[r.days,r]));S.rates.forEach(r=>m.set(r.days,r));return[...m.values()].sort((a,b)=>a.days-b.days)},rate=d=>(RT().find(r=>r.days==d)||{amount:0}).amount;
 const uid=()=>Math.random().toString(36).slice(2,10),r3=x=>Math.round(x*1000)/1000;
 const legacyAmt=v=>v.paidAmt!=null?(+v.paidAmt||0):(v.paid?(+v.price||0):0);
@@ -575,7 +575,7 @@ const cardKind=v=>v.releasedAt?'out':lateDays(v)>0?'late':over(v)||dueToday(v)?'
 function cardObj(v,k){const l=v.releasedAt?0:lateDays(v),x=v.releasedAt?new Date(v.releasedAt):null,f=k==='late'||k==='out'?(v.lateFeePaid?0:(+v.lateFee||r3(l*LATE_RATE))):0;return{k,ref:String(v.id).replace(/-/g,'').slice(0,6).toUpperCase(),plate:v.plate,tel:waNum(v.phone),name:v.customerName||'',spot:v.spot,out:inOut(v)?1:0,days:+v.days||0,date:v.arrivalDate,time:v.arrivalTime||'',price:+v.price||0,got:pa(v),late:k==='late'?l:0,fee:f,rel:k==='out'&&x?ymd(x)+'T'+hm(x):''}}
 const liveOn=()=>{try{const c=sbc();return !!c&&localStorage.pk_live===c.url+c.key}catch{return false}};
 const liveTok=v=>{const c=sbc();return c&&liveOn()?PCard.liveEnc(c.url,c.key,v.id):''};
-const cardUrl=(o,v)=>new URL('card.html',location.href.split(/[?#]/)[0]).href+'#'+(liveTok(v)||PCard.enc(o));
+const cardUrl=(o,v)=>{const t=liveTok(v);return new URL(t.length===22?'c':'card.html',location.href.split(/[?#]/)[0]).href+'#'+(t||PCard.enc(o))};
 /* هل كود البطاقة المباشرة مفعّل في Supabase؟ */
 async function liveCheck(){const c=sbc();if(!c||!c.url||!c.key||!navigator.onLine)return;try{await PCard.fetchCard({url:c.url,key:c.key,id:crypto.randomUUID()});localStorage.pk_live=c.url+c.key}catch(e){if(e.status===404)localStorage.removeItem('pk_live')}}
 setTimeout(liveCheck,2500);

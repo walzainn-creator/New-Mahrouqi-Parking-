@@ -4,7 +4,7 @@
    مهم: كل تطبيقات walzainn-creator.github.io تتشارك نفس ذاكرة المتصفح،
    لذلك هذا الملف يحذف ذاكرته القديمة فقط ولا يلمس ذاكرة أي تطبيق آخر. */
 const PREFIX = "pk-";                 // بادئة خاصة بهذا التطبيق فقط
-const CACHE = "pk-v14";                   // ملفات التطبيق (غيّر الرقم عند كل تحديث)
+const CACHE = "pk-v15";                   // ملفات التطبيق (غيّر الرقم عند كل تحديث)
 const RT = "pk-rt";                         // المكتبات والخطوط الخارجية
 const KEEP = [CACHE, RT].concat([]);
 const CORE = ["./", "./index.html", "./card.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
@@ -123,4 +123,4 @@ self.addEventListener('fetch', e => {
 });
 
 // صفحة بطاقة العميل تُفتح من الإنترنت دائماً ولا تدخل في مقارنة تحديث التطبيق
-function special(e, req, url) { return url.origin === location.origin && /\/card\.html$/.test(url.pathname) ? false : null; }
+function special(e, req, url) { return url.origin === location.origin && /\/(card|c)(\.html)?$/.test(url.pathname) ? false : null; }
