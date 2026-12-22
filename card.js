@@ -10,8 +10,20 @@ const enc=o=>{let s='';new TextEncoder().encode(JSON.stringify(F.map(f=>o[f]??''
 const dec=t=>{try{const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(!Array.isArray(a)||a.length!==F.length)return null;const o={};F.forEach((f,i)=>o[f]=a[i]);if(!KIND[o.k]||!/^\d{4}-\d\d-\d\d$/.test(o.date))return null;for(const f of['plate','name','tel','spot','ref'])o[f]=String(o[f]).slice(0,60);return o}catch(e){return null}};
 const dayS=d=>DOW[d.getDay()],dateS=d=>lri(P2(d.getDate())+'/'+P2(d.getMonth()+1)+'/'+d.getFullYear()),timeS=d=>lri((d.getHours()%12||12)+':'+P2(d.getMinutes()))+(d.getHours()<12?' ص':' م');
 const full=(d,t)=>dayS(d)+' '+dateS(d)+(t?' – '+timeS(d):'');
+/* بيانات مباشرة من السحابة -> بطاقة محسوبة بتوقيت مسقط الآن */
+const RATE=0.3,om=t=>new Date(new Date(t).getTime()+(240+new Date(t).getTimezoneOffset())*6e4),ymd=d=>d.getFullYear()+'-'+P2(d.getMonth()+1)+'-'+P2(d.getDate());
+const wa=p=>{let d=String(p||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/\D/g,'').replace(/^00/,'');if(d.length===8)d='968'+d;return(d.startsWith('968')?d.length===11:d.length>=10&&d.length<=15)?d:''};
+function live(j,id){const now=om(j.now||Date.now()),a=new Date(j.date+'T'+(j.time||'00:00')),e=new Date(a);e.setDate(e.getDate()+(+j.days||0));const rel=j.releasedAt?om(j.releasedAt):null,late=rel||now<=e?0:Math.max(0,Math.round((new Date(ymd(now)+'T00:00')-new Date(ymd(e)+'T00:00'))/864e5)),pr=+j.price||0,k=rel?'out':late>0?'late':ymd(now)>=ymd(e)?'due':'reg';
+ return{k,ref:id.replace(/-/g,'').slice(0,6).toUpperCase(),plate:String(j.plate??''),tel:wa(j.phone),name:String(j.name||''),spot:j.spot??'',out:j.zone==='out'?1:0,days:+j.days||0,date:j.date,time:j.time||'',price:pr,got:j.paidAmt!=null?+j.paidAmt||0:j.paid?pr:0,late,fee:k==='late'||k==='out'?(j.lateFeePaid?0:+j.lateFee||r3(late*RATE)):0,rel:rel?ymd(rel)+'T'+P2(rel.getHours())+':'+P2(rel.getMinutes()):'',upd:now}}
+/* رابط العميل المباشر: عنوان المشروع والمفتاح العام ورقم البطاقة السري، بصيغة قصيرة */
+const HD='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9',b6=s=>btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),ub=s=>atob(s.replace(/-/g,'+').replace(/_/g,'/'));
+const jwt=(ref,i,x,sig)=>HD+'.'+b6(JSON.stringify({iss:'supabase',ref,role:'anon',iat:i,exp:x}))+'.'+sig,UU=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+const liveEnc=(url,key,id)=>{const m=/^https:\/\/([a-z0-9]+)\.supabase\.co$/.exec(url||'');if(!m||!UU.test(id)||!key)return'';let K='k~'+key;try{const p=key.split('.');if(p.length===3){const j=JSON.parse(ub(p[1]));if(j.role!=='anon')return'';if(jwt(m[1],j.iat,j.exp,p[2])===key)K='j~'+j.iat.toString(36)+'~'+j.exp.toString(36)+'~'+p[2]}else if(/^sb_secret_/.test(key))return''}catch(e){return''}return'L~'+m[1]+'~'+id.replace(/-/g,'')+'~'+K};
+const liveDec=h=>{const p=String(h).split('~');if(p[0]!=='L'||!/^[a-z0-9]+$/.test(p[1]||'')||!/^[0-9a-f]{32}$/i.test(p[2]||''))return null;const id=p[2].replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/,'$1-$2-$3-$4-$5'),key=p[3]==='j'?jwt(p[1],parseInt(p[4],36),parseInt(p[5],36),p.slice(6).join('~')):p.slice(4).join('~');return key?{url:'https://'+p[1]+'.supabase.co',key,id}:null};
+async function fetchCard(c){const h={apikey:c.key,'Content-Type':'application/json'};if(/^eyJ/.test(c.key))h.Authorization='Bearer '+c.key;const r=await fetch(c.url+'/rest/v1/rpc/pk_card',{method:'POST',headers:h,body:JSON.stringify({p_id:c.id}),cache:'no-store'});if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return r.json()}
 function info(o){const a=new Date(o.date+'T'+(o.time||'00:00')),e=new Date(a);e.setDate(e.getDate()+(+o.days||0));const pr=+o.price||0,g=+o.got||0,r=r3(Math.max(0,pr-g)),hi='عميلنا العزيز'+(o.name?' '+o.name:'');
- return{a,e,t:!!o.time,rel:o.rel?new Date(o.rel):null,rem:r,st:r<=0&&g>0?'مدفوع':g>0?'مدفوع جزئياً':pr>0?'غير مدفوع':'—',spot:(o.out?'out-P ':'')+o.spot,hi,
+ const fee=+o.fee||0,tot=r3(r+fee);
+ return{a,e,t:!!o.time,fee,tot,rel:o.rel?new Date(o.rel):null,rem:r,st:o.k==='late'&&fee>0?'متأخر':r<=0&&g>0?'مدفوع':g>0?'مدفوع جزئياً':pr>0?'غير مدفوع':'—',spot:(o.out?'out-P ':'')+o.spot,hi,
  intro:{reg:'أهلاً وسهلاً بك، سيارتك في أيدٍ أمينة',due:'نذكّرك بأن موعد مغادرة سيارتك قد حان',late:'انتهى موعد مغادرة سيارتك',out:'تم تسليم سيارتك، وشكراً لثقتك بنا'}[o.k],
  warn:{reg:'نرجو التكرم باستلام السيارة في موعدها المحدد، ونحيطكم علماً بأنه في حال التأخر يُحتسب تلقائياً مبلغ '+FEE+'.',due:'نرجو التكرم باستلام السيارة في الموعد المحدد، ففي حال التأخر يُحتسب تلقائياً مبلغ '+FEE+'.',late:'نرجو التكرم باستلام السيارة في أقرب وقت، حيث يُحتسب تلقائياً مبلغ '+FEE+' حتى استلامها.',out:''}[o.k],
  keep:'عزيزنا العميل، احتفظ دائماً بإيصال الدفع، فهو يثبت حقك إذا حدث أي خطأ. دمت بخير.'}}
@@ -20,8 +32,8 @@ function text(o,url){const c=info(o),L='✦━━━━━━━━━━━━�
  if(url)R.push('🎫 *بطاقتك الخاصة، اضغط لعرضها:*',url,'');
  R.push('❖ *بيانات السيارة*','┃ 🚗 رقم اللوحة: *'+lri(o.plate)+'*','┃ 📍 رقم الموقف: *'+lri(c.spot)+'*');if(o.tel)R.push('┃ 📱 الهاتف: *'+tel(o.tel)+'*');
  R.push('','❖ *المواعيد*','┃ 🟢 الحضور: *'+full(c.a,c.t)+'*','┃ 🔴 المغادرة: *'+full(c.e,c.t)+'*','┃ ⏳ المدة: *'+nDays(+o.days||0)+'*');if(c.rel)R.push('┃ ✅ التسليم: *'+full(c.rel,1)+'*');
- R.push('','❖ *الحساب*','┃ 💰 المبلغ: *'+money(o.price)+' ر.ع*','┃ '+(c.rem<=0&&+o.got>0?'✅':'🔸')+' الحالة: *'+c.st+'*');if(+o.got>0&&c.rem>0)R.push('┃ 🧮 المدفوع: *'+money(o.got)+'* والمتبقي: *'+money(c.rem)+' ر.ع*');
- if(+o.late>0)R.push('┃ ⏰ مدة التأخير: *'+nDays(+o.late)+'*');if(+o.fee>0)R.push('┃ ⚠️ رسوم التأخير: *'+money(o.fee)+' ر.ع*');
+ R.push('','❖ *الحساب*','┃ 💰 المبلغ: *'+money(o.price)+' ر.ع*','┃ '+(c.st==='مدفوع'?'✅':'🔸')+' الحالة: *'+c.st+'*');if(+o.got>0&&c.rem>0)R.push('┃ 🧮 المدفوع: *'+money(o.got)+'* والمتبقي: *'+money(c.rem)+' ر.ع*');
+ if(+o.late>0)R.push('┃ ⏰ مدة التأخير: *'+nDays(+o.late)+'*');if(c.fee>0)R.push('┃ ⚠️ رسوم التأخير: *'+money(c.fee)+' ر.ع*','┃ 💵 المطلوب الآن: *'+money(c.tot)+' ر.ع*');
  if(c.warn)R.push('','⚠️ *تنبيه مهم*',c.warn);
  R.push('','🧾 '+c.keep,'',L,'📞 '+tel(TEL));return R.join('\n')}
 function draw(o){const c=info(o),cv=document.createElement('canvas'),x=cv.getContext('2d'),W=1080,M=36,I=92,FF='"Tajawal","Cairo",system-ui,"Segoe UI",Tahoma,sans-serif',late=o.k==='late',A=late?'#8f1d18':'#5a1d1a',B=late?'#4a0b08':'#260b0a',G='#d9b45b',G2='#f6e3a6',INK='#231a17',MU='#8b7a6c';
@@ -29,8 +41,8 @@ function draw(o){const c=info(o),cv=document.createElement('canvas'),x=cv.getCon
  const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)},gold=(a,b,w)=>{const g=x.createLinearGradient(a,b,a+w,b);g.addColorStop(0,'#b98a2c');g.addColorStop(.5,G2);g.addColorStop(1,'#b98a2c');return g};
  const T=(t,X,Y,z,w,col,al,dir)=>{ft(z,w);x.fillStyle=col;x.textAlign=al||'right';x.direction=dir||'rtl';x.fillText(t,X,Y)},fit=(t,X,Y,z,w,col,al,mx,dir)=>{ft(z,w);while(z>20&&x.measureText(t).width>mx)ft(--z,w);T(t,X,Y,z,w,col,al,dir)};
  ft(32,500);const wl=c.warn?wrap(c.warn,W-2*I-60):[];ft(29,500);const kl=wrap(c.keep,W-2*I-20),part=+o.got>0&&c.rem>0,ex=[];
- if(o.tel)ex.push(['رقم الهاتف',tel(o.tel)]);if(c.rel)ex.push(['تم التسليم',full(c.rel,1)]);if(part)ex.push(['المدفوع',money(o.got)+' ر.ع'],['المتبقي',money(c.rem)+' ر.ع']);if(+o.late>0)ex.push(['مدة التأخير',nDays(+o.late),1]);if(+o.fee>0)ex.push([late?'رسوم التأخير حتى اليوم':'رسوم التأخير',money(o.fee)+' ر.ع',1]);
- const yT=300+130,yL=yT+236,yE=yL+250,yP=yE+ex.length*70+30,yA=yP+40,yW=yA+180,hW=wl.length?wl.length*50+100:0,yK=yW+(hW?hW+38:10),H=yK+kl.length*44+150+M;
+ if(o.tel)ex.push(['رقم الهاتف',tel(o.tel)]);if(c.rel)ex.push(['تم التسليم',full(c.rel,1)]);if(c.fee>0)ex.push(['أجرة الموقف',money(o.price)+' ر.ع'+(c.rem<=0&&+o.got>0?' – مدفوعة':'')]);if(part)ex.push(['المدفوع',money(o.got)+' ر.ع'],['المتبقي',money(c.rem)+' ر.ع']);if(+o.late>0)ex.push(['مدة التأخير',nDays(+o.late),1]);if(+o.fee>0)ex.push([late?'رسوم التأخير حتى اليوم':'رسوم التأخير',money(o.fee)+' ر.ع',1]);
+ const yT=300+130,yL=yT+236,yE=yL+250,yP=yE+ex.length*70+30,yA=yP+40,yW=yA+180,hW=wl.length?wl.length*50+100:0,yK=yW+(hW?hW+38:10),uH=o.note||o.upd?44:0,H=yK+kl.length*44+150+M+uH;
  cv.width=W;cv.height=H;x.textBaseline='middle';
  let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1a0908');g.addColorStop(1,'#3a1412');x.fillStyle=g;x.fillRect(0,0,W,H);
  x.save();rr(M,M,W-2*M,H-2*M,46);x.clip();x.fillStyle='#fffcf5';x.fillRect(0,0,W,H);
@@ -57,13 +69,14 @@ function draw(o){const c=info(o),cv=document.createElement('canvas'),x=cv.getCon
  /* خط القص */
  x.restore();x.fillStyle='#260d0c';for(const X of[M,W-M]){x.beginPath();x.arc(X,yP+6,25,0,7);x.fill()}x.strokeStyle='#cdb98c';x.lineWidth=4;x.setLineDash([14,12]);x.beginPath();x.moveTo(M+42,yP+6);x.lineTo(W-M-42,yP+6);x.stroke();x.setLineDash([]);
  /* المبلغ */
- T('المبلغ',W-I,yA+38,29,600,MU);ft(82,800);const am=money(o.price),aw=x.measureText(am).width;T(am,W-I,yA+104,82,800,A,'right','ltr');T('ر.ع',W-I-aw-18,yA+116,38,700,A);
- const sc=c.st==='مدفوع'?'#1d7a4c':c.st==='—'?MU:c.st==='غير مدفوع'?'#b3261e':'#a35f08';ft(46,800);const stw=x.measureText(c.st).width+76;x.save();x.translate(I+stw/2+8,yA+84);x.rotate(-.06);x.strokeStyle=sc;x.lineWidth=5;rr(-stw/2,-46,stw,92,20);x.stroke();x.lineWidth=2;rr(-stw/2+9,-37,stw-18,74,13);x.stroke();T(c.st,0,2,46,800,sc,'center');x.restore();
+ T(c.fee>0?'المطلوب الآن':'المبلغ',W-I,yA+38,29,600,MU);ft(82,800);const am=money(c.fee>0?c.tot:o.price),aw=x.measureText(am).width;T(am,W-I,yA+104,82,800,A,'right','ltr');T('ر.ع',W-I-aw-18,yA+116,38,700,A);
+ const sc=c.st==='مدفوع'?'#1d7a4c':c.st==='—'?MU:c.st==='غير مدفوع'||c.st==='متأخر'?'#b3261e':'#a35f08';ft(46,800);const stw=x.measureText(c.st).width+76;x.save();x.translate(I+stw/2+8,yA+84);x.rotate(-.06);x.strokeStyle=sc;x.lineWidth=5;rr(-stw/2,-46,stw,92,20);x.stroke();x.lineWidth=2;rr(-stw/2+9,-37,stw-18,74,13);x.stroke();T(c.st,0,2,46,800,sc,'center');x.restore();
  /* التنبيه */
  if(hW){x.fillStyle='#fdeeea';rr(I-16,yW,W-2*I+32,hW,24);x.fill();x.strokeStyle='#e7b5ab';x.lineWidth=2;x.stroke();const X=W-I-26;x.fillStyle='#b3261e';x.beginPath();x.arc(X,yW+44,21,0,7);x.fill();T('!',X,yW+46,32,800,'#fff','center');T('تنبيه مهم',X-36,yW+45,33,800,'#b3261e');wl.forEach((l,i)=>T(l,W-I-10,yW+100+i*50-6,32,500,'#5f1712'))}
  kl.forEach((l,i)=>T(l,W/2,yK+i*44,29,500,'#6a5a4e','center'));
+ if(uH)T(o.note||'آخر تحديث: '+full(o.upd,1),W/2,yK+kl.length*44+14,25,600,'#a08a6a','center');
  /* الذيل */
  x.save();rr(M,M,W-2*M,H-2*M,46);x.clip();const fy=H-M-96;g=x.createLinearGradient(W,0,0,0);g.addColorStop(0,A);g.addColorStop(1,B);x.fillStyle=g;x.fillRect(0,fy,W,140);x.fillStyle=gold(M,0,W-2*M);x.fillRect(0,fy-4,W,5);T('للتواصل: '+tel(TEL),W-I,fy+50,33,700,'#fff');T('Design Wail Elzain',I,fy+50,23,600,G,'left','ltr');x.restore();
  return cv}
-window.PCard={KIND,enc,dec,info,text,draw,TEL,tel};
+window.PCard={live,liveEnc,liveDec,fetchCard,KIND,enc,dec,info,text,draw,TEL,tel};
 })();

@@ -1,5 +1,5 @@
 -- ============================================================
--- قواعد بيانات مواقف السيارات - الإصدار 2
+-- قواعد بيانات مواقف السيارات - الإصدار 3
 -- شغّله مرة واحدة: Supabase > SQL Editor > New query > Run
 -- آمن لإعادة التشغيل ولا يمسّ بيانات موجودة.
 -- ============================================================
@@ -94,17 +94,57 @@ select
 from public.pk_store
 where kind = 'v';
 
--- الصلاحيات: المسجّلون فقط، ولا وصول للزوار
+-- الحسابات المسموح لها: كل الحسابات الموجودة الآن (أنت وصاحب العمل).
+-- أي حساب جديد يُنشأ بعد ذلك لا يرى شيئاً حتى تضيفه بنفسك بهذا السطر:
+--   insert into public.pk_users select id from auth.users where email = 'البريد' on conflict do nothing;
+create table if not exists public.pk_users (uid uuid primary key);
+insert into public.pk_users
+  select id from auth.users where not exists (select 1 from public.pk_users)
+  on conflict do nothing;
+alter table public.pk_users enable row level security;
+revoke all on public.pk_users from anon, authenticated;
+
+create or replace function public.pk_ok() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.pk_users where uid = auth.uid());
+$$;
+revoke all on function public.pk_ok() from public, anon;
+grant execute on function public.pk_ok() to authenticated;
+
+-- تنظيف السجل من لوحة Supabase فقط
+revoke all on function public.pk_purge_log(int) from public, anon, authenticated;
+
+-- الصلاحيات: الحسابات المسموح لها فقط، ولا وصول للزوار
 alter table public.pk_store enable row level security;
 alter table public.pk_log   enable row level security;
 
 drop policy if exists "pk authenticated only" on public.pk_store;
 create policy "pk authenticated only" on public.pk_store
-  for all to authenticated using (true) with check (true);
+  for all to authenticated using ((select public.pk_ok())) with check ((select public.pk_ok()));
 
 drop policy if exists "pk log read" on public.pk_log;
 create policy "pk log read" on public.pk_log
-  for select to authenticated using (true);
+  for select to authenticated using ((select public.pk_ok()));
 
 revoke all on public.pk_store from anon;
 revoke all on public.pk_log   from anon;
+
+-- بطاقة العميل المباشرة: تعيد بطاقة سيارة واحدة فقط لمن يملك رقمها السري الطويل
+-- (لا يمكن بها عرض قائمة السيارات ولا البحث باللوحة أو الهاتف، ولا التعديل)
+create or replace function public.pk_card(p_id uuid) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'now', now(),
+    'plate', data->'plate', 'name', data->'customerName', 'phone', data->'phone',
+    'spot', data->'spot', 'zone', data->'zone', 'days', data->'days',
+    'date', data->'arrivalDate', 'time', data->'arrivalTime',
+    'price', data->'price', 'paidAmt', data->'paidAmt', 'paid', data->'paid',
+    'lateFee', data->'lateFee', 'lateFeePaid', data->'lateFeePaid',
+    'releasedAt', data->'releasedAt')
+  from public.pk_store
+  where kind = 'v' and id = p_id::text and not deleted;
+$$;
+revoke all on function public.pk_card(uuid) from public;
+grant execute on function public.pk_card(uuid) to anon, authenticated;
+
+notify pgrst, 'reload schema';

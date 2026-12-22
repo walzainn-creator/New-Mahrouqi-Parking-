@@ -2,12 +2,17 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#260b0a">
 <meta property="og:type" content="website"><meta property="og:site_name" content="مواقف المحروقي"><meta property="og:title" content="بطاقة موقفك – مواقف المحروقي"><meta property="og:description" content="اضغط لعرض بطاقتك: الموقف والمواعيد والمبلغ"><meta property="og:image" content="https://walzainn-creator.github.io/New-Mahrouqi-Parking-/card-cover.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="icon" href="icon-192.png">
-<style>html{background:#1a0908;min-height:100%}body{margin:0 auto;max-width:560px;padding:14px 12px calc(24px + env(safe-area-inset-bottom,0px));font:16px/1.7 system-ui,"Segoe UI",Tahoma,sans-serif;color:#f6e3a6;text-align:center}canvas{display:block;width:100%;height:auto;border-radius:18px}button,a.w{display:block;box-sizing:border-box;width:100%;padding:14px;margin:12px 0 0;border:0;border-radius:14px;font:700 17px system-ui,Tahoma,sans-serif;text-decoration:none;background:linear-gradient(140deg,#f3d98d,#c9962b);color:#1d1503}a.w{background:none;border:1px solid #d9b45b;color:#f6e3a6}</style></head>
-<body><main id="m"></main><script src="card.js"></script><script>
-(function(){var m=document.getElementById('m');
-function show(){m.textContent='';var o=PCard.dec(location.hash.slice(1));if(!o){m.textContent='تعذر عرض البطاقة. افتح الرابط كاملاً كما وصلك.';return}
-var c=PCard.draw(o);c.setAttribute('role','img');c.setAttribute('aria-label',PCard.text(o));m.appendChild(c);
-var b=document.createElement('button');b.textContent='حفظ البطاقة في هاتفي';b.onclick=function(){c.toBlob(function(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='parking-card.png';document.body.appendChild(a);a.click();a.remove()},'image/png')};m.appendChild(b);
-var w=document.createElement('a');w.className='w';w.href='https://wa.me/'+PCard.TEL;w.textContent='تواصل معنا';m.appendChild(w)}
-show();addEventListener('hashchange',show)})();
+<style>html{background:#1a0908;min-height:100%}body{margin:0 auto;max-width:600px;padding:8px;font:17px/1.9 system-ui,"Segoe UI",Tahoma,sans-serif;color:#f6e3a6;text-align:center}img{display:block;width:100%;height:auto;border-radius:14px}p{padding:34vh 16px 0;margin:0}</style></head>
+<body><main id="m"><p>جارٍ فتح بطاقتك…</p></main><script src="card.js?v=3"></script><script>
+(function(){var m=document.getElementById('m'),n=0,busy=0,shown=0,timer;
+function say(t){if(shown)return;m.textContent='';var p=document.createElement('p');p.textContent=t;m.appendChild(p)}
+function card(o){var i=new Image();i.alt=PCard.text(o);i.src=PCard.draw(o).toDataURL('image/png');m.textContent='';m.appendChild(i);shown=1}
+function go(){clearTimeout(timer);var h=location.hash.slice(1),L=PCard.liveDec(h);
+ if(!L){var o=PCard.dec(h);if(!o)return say('تعذر عرض البطاقة. افتح الرابط كاملاً كما وصلك.');o.note='البيانات كما كانت وقت الإرسال';return card(o)}
+ if(busy)return;busy=1;
+ PCard.fetchCard(L).then(function(j){if(j&&j.date){n=0;card(PCard.live(j,L.id));timer=setTimeout(go,60000)}
+  else{n++;shown=0;say(n<8?'بطاقتك قيد التجهيز، لحظات من فضلك…':'هذه البطاقة غير متاحة. تواصل مع المواقف: +968 97093518');timer=setTimeout(go,n<8?4000:60000)}})
+ .catch(function(){shown=0;say('تعذر الاتصال. تأكد من الإنترنت، وستظهر بطاقتك تلقائياً.');timer=setTimeout(go,6000)})
+ .then(function(){busy=0})}
+go();addEventListener('hashchange',function(){shown=0;n=0;go()});addEventListener('online',go);addEventListener('pageshow',function(e){if(e.persisted)go()});document.addEventListener('visibilitychange',function(){if(!document.hidden)go()})})();
 </script></body></html>
