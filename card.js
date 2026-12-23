@@ -1,6 +1,6 @@
 /* بطاقة العميل — رسم موحّد للتطبيق ولصفحة العميل (card.html) — Design Wail Elzain */
 (function(){
-const TEL='96897093518',FEE='300 بيسة عن كل يوم تأخير',P2=n=>String(n).padStart(2,'0'),lri=t=>'\u2066'+t+'\u2069',r3=x=>Math.round(x*1000)/1000;
+const PAY='99788638',PAYN='خالد المحروقي',PAYE='Khalid Al Mahrouqi',TEL='96897093518',FEE='300 بيسة عن كل يوم تأخير',P2=n=>String(n).padStart(2,'0'),lri=t=>'\u2066'+t+'\u2069',r3=x=>Math.round(x*1000)/1000;
 const money=n=>(+n||0).toLocaleString('en',{maximumFractionDigits:3}),tel=t=>lri('+'+t.slice(0,3)+' '+t.slice(3));
 const DOW=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const nDays=n=>n===1?'يوم واحد':n===2?'يومان':n>=3&&n<=10?n+' أيام':n+' يوماً';
@@ -42,14 +42,14 @@ function text(o,url){if(url)return short(o,url);const c=info(o),L='✦━━━�
  R.push('','❖ *الحساب*','┃ 💰 المبلغ: *'+money(o.price)+' ر.ع*','┃ '+(c.st==='مدفوع'?'✅':'🔸')+' الحالة: *'+c.st+'*');if(+o.got>0&&c.rem>0)R.push('┃ 🧮 المدفوع: *'+money(o.got)+'* والمتبقي: *'+money(c.rem)+' ر.ع*');
  if(+o.late>0)R.push('┃ ⏰ مدة التأخير: *'+nDays(+o.late)+'*');if(c.fee>0)R.push('┃ ⚠️ رسوم التأخير: *'+money(c.fee)+' ر.ع*','┃ 💵 المطلوب الآن: *'+money(c.tot)+' ر.ع*');
  if(c.warn)R.push('','⚠️ *تنبيه مهم*',c.warn);
- R.push('','🧾 '+c.keep,'',L,'📞 '+tel(TEL));return R.join('\n')}
+ R.push('','💳 *رقم التحويل:* '+lri(PAY),'باسم: '+PAYN+' – '+PAYE,'بعد التحويل أرسل الإيصال للرقم أدناه.','','🧾 '+c.keep,'',L,'📞 '+tel(TEL));return R.join('\n')}
 function draw(o){const c=info(o),cv=document.createElement('canvas'),x=cv.getContext('2d'),W=1080,M=36,I=92,FF='"Tajawal","Cairo",system-ui,"Segoe UI",Tahoma,sans-serif',late=o.k==='late',A=late?'#8f1d18':'#5a1d1a',B=late?'#4a0b08':'#260b0a',G='#d9b45b',G2='#f6e3a6',INK='#231a17',MU='#8b7a6c';
  const ft=(z,w)=>{x.font=(w||400)+' '+z+'px '+FF},wrap=(t,w)=>{const r=[];let l='';t.split(' ').forEach(a=>{const n=l?l+' '+a:a;if(l&&x.measureText(n).width>w){r.push(l);l=a}else l=n});r.push(l);return r};
  const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)},gold=(a,b,w)=>{const g=x.createLinearGradient(a,b,a+w,b);g.addColorStop(0,'#b98a2c');g.addColorStop(.5,G2);g.addColorStop(1,'#b98a2c');return g};
  const T=(t,X,Y,z,w,col,al,dir)=>{ft(z,w);x.fillStyle=col;x.textAlign=al||'right';x.direction=dir||'rtl';x.fillText(t,X,Y)},fit=(t,X,Y,z,w,col,al,mx,dir)=>{ft(z,w);while(z>20&&x.measureText(t).width>mx)ft(--z,w);T(t,X,Y,z,w,col,al,dir)};
  ft(32,500);const wl=c.warn?wrap(c.warn,W-2*I-60):[];ft(29,500);const kl=wrap(c.keep,W-2*I-20),part=+o.got>0&&c.rem>0,ex=[];
  if(o.tel)ex.push(['رقم الهاتف',tel(o.tel)]);if(c.rel)ex.push(['تم التسليم',full(c.rel,1)]);if(c.fee>0)ex.push(['أجرة الموقف',money(o.price)+' ر.ع'+(c.rem<=0&&+o.got>0?' – مدفوعة':'')]);if(part)ex.push(['المدفوع',money(o.got)+' ر.ع'],['المتبقي',money(c.rem)+' ر.ع']);if(+o.late>0)ex.push(['مدة التأخير',nDays(+o.late),1]);if(+o.fee>0)ex.push([late?'رسوم التأخير حتى اليوم':'رسوم التأخير',money(o.fee)+' ر.ع',1]);
- const yT=300+130,yL=yT+236,yE=yL+250,yP=yE+ex.length*70+30,yA=yP+40,yW=yA+180,hW=wl.length?wl.length*50+100:0,yK=yW+(hW?hW+38:10),uH=o.note||o.upd?44:0,H=yK+kl.length*44+150+M+uH;
+ const yT=300+130,yL=yT+236,yE=yL+250,yP=yE+ex.length*70+30,yA=yP+40,yW=yA+180,hW=wl.length?wl.length*50+100:0,yX=yW+(hW?hW+38:10),hX=300,yK=yX+hX+58,uH=o.note||o.upd?44:0,H=yK+kl.length*44+150+M+uH;
  cv.width=W;cv.height=H;x.textBaseline='middle';
  let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1a0908');g.addColorStop(1,'#3a1412');x.fillStyle=g;x.fillRect(0,0,W,H);
  x.save();rr(M,M,W-2*M,H-2*M,46);x.clip();x.fillStyle='#fffcf5';x.fillRect(0,0,W,H);
@@ -80,10 +80,16 @@ function draw(o){const c=info(o),cv=document.createElement('canvas'),x=cv.getCon
  const sc=c.st==='مدفوع'?'#1d7a4c':c.st==='—'?MU:c.st==='غير مدفوع'||c.st==='متأخر'?'#b3261e':'#a35f08';ft(46,800);const stw=x.measureText(c.st).width+76;x.save();x.translate(I+stw/2+8,yA+84);x.rotate(-.06);x.strokeStyle=sc;x.lineWidth=5;rr(-stw/2,-46,stw,92,20);x.stroke();x.lineWidth=2;rr(-stw/2+9,-37,stw-18,74,13);x.stroke();T(c.st,0,2,46,800,sc,'center');x.restore();
  /* التنبيه */
  if(hW){x.fillStyle='#fdeeea';rr(I-16,yW,W-2*I+32,hW,24);x.fill();x.strokeStyle='#e7b5ab';x.lineWidth=2;x.stroke();const X=W-I-26;x.fillStyle='#b3261e';x.beginPath();x.arc(X,yW+44,21,0,7);x.fill();T('!',X,yW+46,32,800,'#fff','center');T('تنبيه مهم',X-36,yW+45,33,800,'#b3261e');wl.forEach((l,i)=>T(l,W-I-10,yW+100+i*50-6,32,500,'#5f1712'))}
+ /* رقم التحويل (منفصل عن رقم التواصل أسفل البطاقة) */
+ x.fillStyle='#fbf3dc';rr(I-16,yX,W-2*I+32,hX,26);x.fill();x.strokeStyle='#b98a2c';x.lineWidth=3;x.stroke();x.strokeStyle='rgba(185,138,44,.45)';x.lineWidth=1.5;rr(I-8,yX+8,W-2*I+16,hX-16,20);x.stroke();
+ T('رقم التحويل  |  Transfer No',W/2,yX+46,29,700,A,'center');fit(PAY,W/2,yX+124,92,800,INK,'center',W-2*I-80,'ltr');
+ T('باسم: '+PAYN,W-I-10,yX+206,31,700,INK);T(PAYE,I+10,yX+206,31,700,INK,'left','ltr');
+ x.fillStyle='#e6d3a0';x.fillRect(I+20,yX+232,W-2*I-40,2);
+ fit('بعد التحويل، يرجى إرسال الإيصال إلى الرقم الموضح أسفل البطاقة.',W/2,yX+268,28,600,A,'center',W-2*I-30);
  kl.forEach((l,i)=>T(l,W/2,yK+i*44,29,500,'#6a5a4e','center'));
  if(uH)T(o.note||'آخر تحديث: '+full(o.upd,1),W/2,yK+kl.length*44+14,25,600,'#a08a6a','center');
  /* الذيل */
- x.save();rr(M,M,W-2*M,H-2*M,46);x.clip();const fy=H-M-96;g=x.createLinearGradient(W,0,0,0);g.addColorStop(0,A);g.addColorStop(1,B);x.fillStyle=g;x.fillRect(0,fy,W,140);x.fillStyle=gold(M,0,W-2*M);x.fillRect(0,fy-4,W,5);T('للتواصل: '+tel(TEL),W-I,fy+50,33,700,'#fff');T('Design Wail Elzain',I,fy+50,23,600,G,'left','ltr');x.restore();
+ x.save();rr(M,M,W-2*M,H-2*M,46);x.clip();const fy=H-M-96;g=x.createLinearGradient(W,0,0,0);g.addColorStop(0,A);g.addColorStop(1,B);x.fillStyle=g;x.fillRect(0,fy,W,140);x.fillStyle=gold(M,0,W-2*M);x.fillRect(0,fy-4,W,5);fit('للتواصل واستلام الإيصال: '+tel(TEL),W-I,fy+50,33,700,'#fff','right',640);T('Design Wail Elzain',I,fy+50,23,600,G,'left','ltr');x.restore();
  return cv}
-window.PCard={live,liveEnc,liveDec,fetchCard,KIND,enc,dec,info,text,draw,TEL,tel};
+window.PCard={PAY,live,liveEnc,liveDec,fetchCard,KIND,enc,dec,info,text,draw,TEL,tel};
 })();
