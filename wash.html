@@ -34,6 +34,7 @@ h1{margin:6px 0 2px;text-align:center;font-size:24px;font-weight:800}
 .ok{background:#3ddc97;color:#04361f;border-radius:10px;padding:2px 10px;font-weight:800;font-size:14px}
 .bk{display:block;line-height:1.35}.bk+.bk{font-size:.82em;opacity:.85}.bg{display:block;font-size:26px;font-weight:800;direction:ltr;text-align:start;line-height:1.2}.wk{font-size:14px;color:#44558a;line-height:1.6}.emp{text-align:center;padding:36px 10px;color:#cfe3ff;font-size:18px}
 .msg{text-align:center;color:#ffd25e;font-size:14px;margin:6px 0}
+.du{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ffe3e0;color:#8f1d18;border-radius:14px;padding:8px 12px;font-weight:800}.du .am{font-size:26px;white-space:nowrap}.du small{display:block;font-weight:600;font-size:13px}.du.z{background:#d9f7e3;color:#0b6b35;justify-content:center;font-size:15px;padding:5px 12px}
 .ft{text-align:center;color:#8fb2ec;font-size:12px;margin-top:18px}
 </style></head><body><div class=w>
 <h1>🧽 قائمة الغسيل · গাড়ি ধোয়ার তালিকা</h1><div class=sub>مواقف المحروقي · AL MAHROUQI CAR PARKING</div>
@@ -75,8 +76,15 @@ function render(){
   return'<div class="c'+(x.done?' done':'')+'"><div class=sp><small>'+bk('الموقف','স্পট')+'</small><b>'+esc(z+x.spot)+'</b></div><div><div class=pl>'+esc(x.plate)+'</div>'
   +(k?'<span class="ty '+k+'">'+(both(TY[k][0],TY[k][1]))+'</span>':'')
   +(nt&&!generic?'<div class=nt>📝 '+esc(nt)+'</div>':'')+'</div>'
-  +'<div class=cd><div class=dd>'+bk('تاريخ الغسيل','ধোয়ার তারিখ')+'<span class=bg>'+fd(x.d)+'</span><div class=wk>'+both(ds[0],ds[1])+' · <b>'+both(r[1],r[2])+'</b>'+(x.t?' · '+esc(x.t):'')+'</div></div>'+(x.done?'<span class=ok>✔ '+both('تم','শেষ')+'</span>':'')+'</div></div>'}).join('')
+  +'<div class=cd><div class=dd>'+bk('تاريخ الغسيل','ধোয়ার তারিখ')+'<span class=bg>'+fd(x.d)+'</span><div class=wk>'+both(ds[0],ds[1])+' · <b>'+both(r[1],r[2])+'</b>'+(x.t?' · '+esc(x.t):'')+'</div></div>'+(x.done?'<span class=ok>✔ '+both('تم','শেষ')+'</span>':'')+'</div>'+due(x)+'</div>'}).join('')
 }
+/* المتبقي = أجرة الموقف غير المدفوعة + رسوم التأخير (300 بيسة لليوم)، بنفس حساب التطبيق */
+function due(x){if(x.price===undefined)return'';var r3=function(n){return Math.round(n*1000)/1000},m=function(n){return n.toLocaleString('en',{maximumFractionDigits:3})},pr=+x.price||0,got=x.paidAmt!=null?+x.paidAmt||0:x.paid?pr:0,rm=r3(Math.max(0,pr-got)),l=0;
+ if(x.ad){var e=new Date(x.ad+'T'+(x.at||'00:00'));e.setDate(e.getDate()+(+x.days||0));if(muscat()>e)l=Math.max(0,Math.round((new Date(today()+'T12:00')-new Date(ymd(e)+'T12:00'))/864e5))}
+ var fe=x.lateFeePaid?0:(+x.lateFee||r3(l*.3)),t=r3(rm+fe);
+ if(!(t>0))return'<div class="du z">'+both('لا يوجد مبلغ متبقٍ','কোনো টাকা বাকি নেই')+'</div>';
+ var p=[];if(rm>0)p.push('<small>'+both('أجرة الموقف: '+m(rm),'পার্কিং: '+m(rm))+'</small>');if(fe>0)p.push('<small>'+both('رسوم التأخير: '+m(fe),'দেরির ফি: '+m(fe))+'</small>');
+ return'<div class=du><div>'+bk('المبلغ المتبقي','বাকি টাকা')+p.join('')+'</div><div class=am>'+both(m(t)+' ر.ع',m(t)+' রিয়াল').replace(' · ','<br>')+'</div></div>'}
 function setDay(s){day=s;render();var el=document.querySelector('.dt');}
 async function load(){
  if(!cfg||!cfg.u||!cfg.k||!cfg.w){err='الرابط غير صحيح · লিংক সঠিক নয়';render();return}

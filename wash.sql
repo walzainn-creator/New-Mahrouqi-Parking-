@@ -1,7 +1,7 @@
 -- ============================================================
--- رابط عامل الغسيل (قراءة فقط) — شغّله مرة واحدة: Supabase > SQL Editor > New query > Run
+-- رابط عامل الغسيل (قراءة فقط) — شغّله مرة واحدة، ومرة بعد تحديث المبالغ: Supabase > SQL Editor > New query > Run
 -- إضافة فقط: لا يغيّر ولا يحذف أي بيانات، ولا يفتح الجدول للزوار.
--- يعيد فقط: اللوحة + الموقف + ملاحظات الغسيل (التاريخ/النوع/النص) للسيارات الموجودة حالياً،
+-- يعيد فقط: اللوحة + الموقف + ملاحظات الغسيل + ما يلزم لحساب المبلغ المتبقي ورسوم التأخير للسيارات الموجودة حالياً (بلا أسماء ولا هواتف)،
 -- ولمن يملك الرمز السري الطويل الموجود في رابط العامل.
 -- ============================================================
 create or replace function public.pk_wash(p_key text) returns jsonb
@@ -9,7 +9,10 @@ language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(jsonb_build_object(
       'plate', v.data->>'plate', 'spot', v.data->>'spot', 'zone', v.data->>'zone',
       'bb', v.data->'bb', 'd', n->>'d', 't', n->>'t', 'text', n->>'text',
-      'w', n->>'w', 'done', coalesce((n->>'done')::boolean,false)
+      'w', n->>'w', 'done', coalesce((n->>'done')::boolean,false),
+      'price', v.data->'price', 'paidAmt', v.data->'paidAmt', 'paid', v.data->'paid',
+      'lateFee', v.data->'lateFee', 'lateFeePaid', v.data->'lateFeePaid',
+      'ad', v.data->'arrivalDate', 'at', v.data->'arrivalTime', 'days', v.data->'days'
     ) order by n->>'d', n->>'t'), '[]'::jsonb)
   from public.pk_store v
   cross join lateral jsonb_array_elements(
