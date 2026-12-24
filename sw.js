@@ -4,7 +4,7 @@
    مهم: كل تطبيقات walzainn-creator.github.io تتشارك نفس ذاكرة المتصفح،
    لذلك هذا الملف يحذف ذاكرته القديمة فقط ولا يلمس ذاكرة أي تطبيق آخر. */
 const PREFIX = "pk-";                 // بادئة خاصة بهذا التطبيق فقط
-const CACHE = "pk-v24";                   // ملفات التطبيق (غيّر الرقم عند كل تحديث)
+const CACHE = "pk-v25";                   // ملفات التطبيق (غيّر الرقم عند كل تحديث)
 const RT = "pk-rt";                         // المكتبات والخطوط الخارجية
 const KEEP = [CACHE, RT].concat([]);
 const CORE = ["./", "./index.html", "./card.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];

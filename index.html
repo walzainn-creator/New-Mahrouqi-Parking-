@@ -319,14 +319,14 @@ const compactSp=a=>{const o=[];a=[...a].sort((x,y)=>x-y);for(let i=0;i<a.length;
 const tr=s=>L==='ar'?s:D.reduce((x,d)=>x.split(d[0]).join(L==='en'?d[1]:d[2]),String(s));
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),hm=d=>pad(d.getHours())+':'+pad(d.getMinutes()),today=()=>ymd(new Date());
-let MASKON=0;const amtOpen=()=>{try{return localStorage.pk_amt==='1'}catch{return false}},MSK=()=>MASKON&&!amtOpen(),money=n=>MSK()?'***':(+n||0).toLocaleString('en',{maximumFractionDigits:3}),dstr=(d,t)=>ymd(d)+(t?' '+hm(d):'');
+let MASKON=0;const amtDesk=()=>matchMedia('(min-width:900px) and (pointer:fine)').matches,amtOpen=()=>{try{const v=localStorage.pk_amt;return v==='1'?true:v==='0'?false:!amtDesk()}catch{return false}},MSK=()=>MASKON&&!amtOpen(),money=n=>MSK()?'***':(+n||0).toLocaleString('en',{maximumFractionDigits:3}),dstr=(d,t)=>ymd(d)+(t?' '+hm(d):'');
 const arr=v=>new Date(v.arrivalDate+'T'+(v.arrivalTime||'00:00'));
 const due=v=>{const x=arr(v);x.setDate(x.getDate()+(+v.days||0));return x};
 const lateDays=v=>{const D=due(v);if(new Date()<=D)return 0;return Math.max(0,Math.round((new Date(today()+'T00:00')-new Date(ymd(D)+'T00:00'))/864e5))};
 const over=v=>v.arrivalTime?new Date()>due(v):lateDays(v)>0;
 const dueToday=v=>!over(v)&&ymd(due(v))===today();
 const left=v=>{if(dueToday(v)&&!v.arrivalTime)return'يستحق اليوم';if(over(v)){const n=lateDays(v);return n?'متأخر '+n+' يوم':'انتهى الوقت'}const ms=due(v)-new Date();return v.arrivalTime?Math.floor(ms/864e5)+' يوم و '+Math.floor(ms%864e5/36e5)+' ساعة متبقية':Math.ceil(ms/864e5)+' يوم متبقي'};
-const inOut=v=>v.zone==='out',OUT_N=40,sepAcc=v=>v.zone==='out'||isBB(v);let zt='main',ofl='all';const APP_VER='2026-12-24-amt1';
+const inOut=v=>v.zone==='out',OUT_N=40,sepAcc=v=>v.zone==='out'||isBB(v);let zt='main',ofl='all';const APP_VER='2026-12-24-amt2';
 const act=()=>V.filter(v=>!v.releasedAt),bySpot=z=>{const m={};act().forEach(v=>{if((z==='out')===(v.zone==='out'))m[v.spot]=v});return m},EXTRA=[{days:2,amount:1},{days:3,amount:1},{days:4,amount:1.5},{days:5,amount:2}],RT=()=>{const m=new Map(EXTRA.map(r=>[r.days,r]));S.rates.forEach(r=>m.set(r.days,r));return[...m.values()].sort((a,b)=>a.days-b.days)},rate=d=>(RT().find(r=>r.days==d)||{amount:0}).amount;
 const uid=()=>Math.random().toString(36).slice(2,10),r3=x=>Math.round(x*1000)/1000;
 const legacyAmt=v=>v.paidAmt!=null?(+v.paidAmt||0):(v.paid?(+v.price||0):0);
@@ -590,7 +590,7 @@ const amtHash=c=>{const f=(t,h)=>{for(let i=0;i<t.length;i++){h^=t.charCodeAt(i)
 function amtBar(){const b=$('#amtbar');if(!b)return;b.innerHTML=amtOpen()?'<button class=b2 data-a=amthide style="width:auto;margin:0;padding:4px 14px;font-size:12px">🙈 إخفاء المبالغ</button>':'<button class=b2 data-a=amtopen style="width:auto;margin:0;padding:4px 14px;font-size:12px">🔒 فتح المخفي</button>'}
 function amtAsk(){sheet(`<h3>🔒 فتح المبالغ المخفية</h3><label>الرمز<input id=am_c type=password inputmode=numeric autocomplete=off placeholder="••••••" style="text-align:center;font-size:22px;letter-spacing:6px"></label><div class=bt><button class=b2 data-a=close>إلغاء</button><button class=b data-a=amtok>فتح</button></div><p class=mu>تبقى المبالغ ظاهرة على هذا الجهاز حتى تضغط «إخفاء المبالغ».</p>`);setTimeout(()=>{const e=$('#am_c');e&&e.focus()},40)}
 function amtTry(){const e=$('#am_c');if(!e)return;if(amtHash(e.value.trim())===AMT_OK){try{localStorage.pk_amt='1'}catch{}close();render();toast('تم فتح المبالغ')}else{e.value='';e.focus();toast('الرمز غير صحيح')}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='amtopen')amtAsk();else if(a==='amtok')amtTry();else if(a==='amthide'){try{localStorage.removeItem('pk_amt')}catch{}render();toast('تم إخفاء المبالغ')}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='amtopen')amtAsk();else if(a==='amtok')amtTry();else if(a==='amthide'){try{localStorage.pk_amt='0'}catch{}render();toast('تم إخفاء المبالغ')}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='am_c'){e.preventDefault();amtTry()}});
 let FO=null;
 function form(v,sp){const n=!v;FO=v?cl(v):null;v=v||{arrivalDate:today(),arrivalTime:hm(new Date()),days:14,price:rate(14),spot:sp};const Z=v.zone==='out'?'out':'main',M=bySpot(Z),fr=[];for(let i=1;i<=(Z==='out'?OUT_N:S.capacity);i++)if((Z==='out'||!S.maint.includes(i))&&(!M[i]||M[i].id===v.id))fr.push(i);if(v.spot&&!fr.includes(+v.spot))fr.push(+v.spot);fr.sort((a,b)=>a-b);
