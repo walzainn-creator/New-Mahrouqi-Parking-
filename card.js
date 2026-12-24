@@ -5,16 +5,18 @@ const money=n=>(+n||0).toLocaleString('en',{maximumFractionDigits:3}),tel=t=>lri
 const DOW=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const nDays=n=>n===1?'يوم واحد':n===2?'يومان':n>=3&&n<=10?n+' أيام':n+' يوماً';
 const KIND={reg:'بطاقة موقف',due:'تذكير بموعد المغادرة',late:'تنبيه تأخير',out:'إيصال تسليم'};
-const F=['k','ref','plate','tel','name','spot','out','days','date','time','price','got','late','fee','rel'];
+const F=['k','ref','plate','tel','name','spot','out','days','date','time','price','got','late','fee','rel','lf','lfp'];
 const enc=o=>{let s='';new TextEncoder().encode(JSON.stringify(F.map(f=>o[f]??''))).forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
-const dec=t=>{try{const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(!Array.isArray(a)||a.length!==F.length)return null;const o={};F.forEach((f,i)=>o[f]=a[i]);if(!KIND[o.k]||!/^\d{4}-\d\d-\d\d$/.test(o.date))return null;for(const f of['plate','name','tel','spot','ref'])o[f]=String(o[f]).slice(0,60);return o}catch(e){return null}};
+const dec=t=>{try{const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(!Array.isArray(a)||(a.length!==F.length&&a.length!==F.length-2))return null;const o={};F.forEach((f,i)=>o[f]=a[i]);if(!KIND[o.k]||!/^\d{4}-\d\d-\d\d$/.test(o.date))return null;for(const f of['plate','name','tel','spot','ref'])o[f]=String(o[f]).slice(0,60);return o}catch(e){return null}};
 const dayS=d=>DOW[d.getDay()],dateS=d=>lri(P2(d.getDate())+'/'+P2(d.getMonth()+1)+'/'+d.getFullYear()),timeS=d=>lri((d.getHours()%12||12)+':'+P2(d.getMinutes()))+(d.getHours()<12?' ص':' م');
 const full=(d,t)=>dayS(d)+' '+dateS(d)+(t?' – '+timeS(d):'');
 /* بيانات مباشرة من السحابة -> بطاقة محسوبة بتوقيت مسقط الآن */
 const RATE=0.3,om=t=>new Date(new Date(t).getTime()+(240+new Date(t).getTimezoneOffset())*6e4),ymd=d=>d.getFullYear()+'-'+P2(d.getMonth()+1)+'-'+P2(d.getDate());
 const wa=p=>{let d=String(p||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/\D/g,'').replace(/^00/,'');if(d.length===8)d='968'+d;return(d.startsWith('968')?d.length===11:d.length>=10&&d.length<=15)?d:''};
+/* رسوم التأخير للعرض في البطاقة: lf = المبلغ، lfp = 1 إذا دُفعت */
+const feeOf=(pr,got,lateFee,paid,late,rel)=>{if(+lateFee)return{lf:+lateFee,lfp:paid?1:0};if(got>pr+1e-9)return{lf:r3(got-pr),lfp:1};if(!rel&&late>0)return{lf:r3(late*RATE),lfp:0};return{lf:0,lfp:0}};
 function live(j,id){const now=om(j.now||Date.now()),a=new Date(j.date+'T'+(j.time||'00:00')),e=new Date(a);e.setDate(e.getDate()+(+j.days||0));const rel=j.releasedAt?om(j.releasedAt):null,late=rel||now<=e?0:Math.max(0,Math.round((new Date(ymd(now)+'T00:00')-new Date(ymd(e)+'T00:00'))/864e5)),pr=+j.price||0,k=rel?'out':late>0?'late':ymd(now)>=ymd(e)?'due':'reg';
- return{k,ref:id.replace(/-/g,'').slice(0,6).toUpperCase(),plate:String(j.plate??''),tel:wa(j.phone),name:String(j.name||''),spot:j.spot??'',out:j.zone==='out'?1:0,days:+j.days||0,date:j.date,time:j.time||'',price:pr,got:j.paidAmt!=null?+j.paidAmt||0:j.paid?pr:0,late,fee:k==='late'||k==='out'?(j.lateFeePaid?0:+j.lateFee||r3(late*RATE)):0,rel:rel?ymd(rel)+'T'+P2(rel.getHours())+':'+P2(rel.getMinutes()):'',upd:now}}
+ return{k,ref:id.replace(/-/g,'').slice(0,6).toUpperCase(),plate:String(j.plate??''),tel:wa(j.phone),name:String(j.name||''),spot:j.spot??'',out:j.zone==='out'?1:0,days:+j.days||0,date:j.date,time:j.time||'',price:pr,got:j.paidAmt!=null?+j.paidAmt||0:j.paid?pr:0,late,fee:k==='late'||k==='out'?(j.lateFeePaid?0:+j.lateFee||r3(late*RATE)):0,rel:rel?ymd(rel)+'T'+P2(rel.getHours())+':'+P2(rel.getMinutes()):'',...feeOf(pr,j.paidAmt!=null?+j.paidAmt||0:j.paid?pr:0,j.lateFee,j.lateFeePaid,late,rel),upd:now}}
 /* رابط العميل المباشر: عنوان المشروع والمفتاح العام ورقم البطاقة السري، بصيغة قصيرة */
 const HD='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9',b6=s=>btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),ub=s=>atob(s.replace(/-/g,'+').replace(/_/g,'/'));
 const jwt=(ref,i,x,sig)=>HD+'.'+b6(JSON.stringify({iss:'supabase',ref,role:'anon',iat:i,exp:x}))+'.'+sig,UU=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -26,12 +28,12 @@ const liveDec=h=>{if(/^[A-Za-z0-9_-]{22}$/.test(h))return{url:DU,key:DK,id:idL(S
 async function fetchCard(c){const h={apikey:c.key,'Content-Type':'application/json'};if(/^eyJ/.test(c.key))h.Authorization='Bearer '+c.key;const r=await fetch(c.url+'/rest/v1/rpc/pk_card',{method:'POST',headers:h,body:JSON.stringify({p_id:c.id}),cache:'no-store'});if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return r.json()}
 function info(o){const a=new Date(o.date+'T'+(o.time||'00:00')),e=new Date(a);e.setDate(e.getDate()+(+o.days||0));const pr=+o.price||0,g=+o.got||0,r=r3(Math.max(0,pr-g)),hi='عميلنا العزيز'+(o.name?' '+o.name:'');
  const fee=+o.fee||0,tot=r3(r+fee);
- return{a,e,t:!!o.time,fee,tot,rel:o.rel?new Date(o.rel):null,rem:r,st:o.k==='late'&&fee>0?'متأخر':r<=0&&g>0?'مدفوع':g>0?'مدفوع جزئياً':pr>0?'غير مدفوع':'—',spot:(o.out?'out-P ':'')+o.spot,hi,
+ return{a,e,t:!!o.time,fee,tot,lf:+o.lf||0,lfp:+o.lfp?1:0,rel:o.rel?new Date(o.rel):null,rem:r,st:o.k==='late'&&fee>0?'متأخر':r<=0&&g>0?'مدفوع':g>0?'مدفوع جزئياً':pr>0?'غير مدفوع':'—',spot:(o.out?'out-P ':'')+o.spot,hi,
  intro:{reg:'أهلاً وسهلاً بك، سيارتك في أيدٍ أمينة',due:'نذكّرك بأن موعد مغادرة سيارتك قد حان',late:'انتهى موعد مغادرة سيارتك',out:'تم تسليم سيارتك، وشكراً لثقتك بنا'}[o.k],
  warn:{reg:'نرجو التكرم باستلام السيارة في موعدها المحدد، ونحيطكم علماً بأنه في حال التأخر يُحتسب تلقائياً مبلغ '+FEE+'.',due:'نرجو التكرم باستلام السيارة في الموعد المحدد، ففي حال التأخر يُحتسب تلقائياً مبلغ '+FEE+'.',late:'نرجو التكرم باستلام السيارة في أقرب وقت، حيث يُحتسب تلقائياً مبلغ '+FEE+' حتى استلامها.',out:''}[o.k],
  keep:tot>0?'عزيزنا العميل، المتبقي عليك '+money(tot)+' ر.ع، نرجو سداده ثم الاحتفاظ بإيصال الدفع. دمت بخير.':g>0?'عزيزنا العميل، احتفظ دائماً بإيصال الدفع، فهو يثبت حقك إذا حدث أي خطأ. دمت بخير.':'شكراً لثقتك بنا. دمت بخير.'}}
 /* رسالة واتساب المختصرة: بقية التفاصيل تظهر في البطاقة عند فتح الرابط */
-function short(o,url){const c=info(o),p='*'+lri(o.plate)+'*',d='*'+dateS(c.e)+'*',due=c.tot>0,K=due?'المتبقي عليك *'+money(c.tot)+' ر.ع*، نرجو سداده.':+o.got>0?'المبلغ مدفوع، نرجو الاحتفاظ بالإيصال.':'',F1=(K?K+' ':'')+'التأخير 300 بيسة لليوم.';
+function short(o,url){const c=info(o),p='*'+lri(o.plate)+'*',d='*'+dateS(c.e)+'*',due=c.tot>0,K=due?'المتبقي عليك *'+money(c.tot)+' ر.ع*، نرجو سداده.':+o.got>0?'المبلغ مدفوع'+(c.lf>0&&c.lfp?' ورسوم التأخير '+money(c.lf)+' ر.ع (دفعت)':'')+'، نرجو الاحتفاظ بالإيصال.':'',F1=(K?K+' ':'')+'التأخير 300 بيسة لليوم.';
  const m={reg:['تم تسجيل سيارتك '+p+' حتى '+d+'.',F1],due:['موعد مغادرة سيارتك '+p+' هو '+d+'.',F1],late:['انتهى موعد سيارتك '+p+' في '+d+'.',(c.tot>0?'المطلوب الآن *'+money(c.tot)+' ر.ع*. ':'')+'التأخير 300 بيسة لليوم.'],out:['تم تسليم سيارتك '+p+'، شكراً لثقتك.',K]}[o.k];
  return'🅿️ *مواقف المحروقي*: '+m[0]+'\n'+m[1]+'\nبطاقتك: '+url}
 function text(o,url){if(url)return short(o,url);const c=info(o),L='✦━━━━━━━━━━━━✦',R=[];
@@ -40,7 +42,7 @@ function text(o,url){if(url)return short(o,url);const c=info(o),L='✦━━━�
  R.push('❖ *بيانات السيارة*','┃ 🚗 رقم اللوحة: *'+lri(o.plate)+'*','┃ 📍 رقم الموقف: *'+lri(c.spot)+'*');if(o.tel)R.push('┃ 📱 الهاتف: *'+tel(o.tel)+'*');
  R.push('','❖ *المواعيد*','┃ 🟢 الحضور: *'+full(c.a,c.t)+'*','┃ 🔴 المغادرة: *'+full(c.e,c.t)+'*','┃ ⏳ المدة: *'+nDays(+o.days||0)+'*');if(c.rel)R.push('┃ ✅ التسليم: *'+full(c.rel,1)+'*');
  R.push('','❖ *الحساب*','┃ 💰 المبلغ: *'+money(o.price)+' ر.ع*','┃ '+(c.st==='مدفوع'?'✅':'🔸')+' الحالة: *'+c.st+'*');if(+o.got>0&&c.rem>0)R.push('┃ 🧮 المدفوع: *'+money(o.got)+'* والمتبقي: *'+money(c.rem)+' ر.ع*');
- if(+o.late>0)R.push('┃ ⏰ مدة التأخير: *'+nDays(+o.late)+'*');if(c.fee>0)R.push('┃ ⚠️ رسوم التأخير: *'+money(c.fee)+' ر.ع*','┃ 💵 المطلوب الآن: *'+money(c.tot)+' ر.ع*');
+ if(+o.late>0)R.push('┃ ⏰ مدة التأخير: *'+nDays(+o.late)+'*');if(c.fee>0)R.push('┃ ⚠️ رسوم التأخير: *'+money(c.fee)+' ر.ع*','┃ 💵 المطلوب الآن: *'+money(c.tot)+' ر.ع*');else if(c.lf>0&&c.lfp)R.push('┃ ⏰ رسوم التأخير: *'+money(c.lf)+' ر.ع* (دفعت)');
  if(c.warn)R.push('','⚠️ *تنبيه مهم*',c.warn);
  R.push('','💳 *رقم التحويل:* '+lri(PAY),'باسم: '+PAYN+' – '+PAYE,'بعد التحويل أرسل الإيصال للرقم أدناه.','','🧾 '+c.keep,'',L,'📞 '+tel(TEL));return R.join('\n')}
 function draw(o){const c=info(o),cv=document.createElement('canvas'),x=cv.getContext('2d'),W=1080,M=36,I=92,FF='"Tajawal","Cairo",system-ui,"Segoe UI",Tahoma,sans-serif',late=o.k==='late',A=late?'#8f1d18':'#5a1d1a',B=late?'#4a0b08':'#260b0a',G='#d9b45b',G2='#f6e3a6',INK='#231a17',MU='#8b7a6c';
@@ -48,8 +50,8 @@ function draw(o){const c=info(o),cv=document.createElement('canvas'),x=cv.getCon
  const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)},gold=(a,b,w)=>{const g=x.createLinearGradient(a,b,a+w,b);g.addColorStop(0,'#b98a2c');g.addColorStop(.5,G2);g.addColorStop(1,'#b98a2c');return g};
  const T=(t,X,Y,z,w,col,al,dir)=>{ft(z,w);x.fillStyle=col;x.textAlign=al||'right';x.direction=dir||'rtl';x.fillText(t,X,Y)},fit=(t,X,Y,z,w,col,al,mx,dir)=>{ft(z,w);while(z>20&&x.measureText(t).width>mx)ft(--z,w);T(t,X,Y,z,w,col,al,dir)};
  ft(32,500);const wl=c.warn?wrap(c.warn,W-2*I-60):[];ft(29,500);const kl=wrap(c.keep,W-2*I-20),part=+o.got>0&&c.rem>0,ex=[];
- if(o.tel)ex.push(['رقم الهاتف',tel(o.tel)]);if(c.rel)ex.push(['تم التسليم',full(c.rel,1)]);if(c.fee>0)ex.push(['أجرة الموقف',money(o.price)+' ر.ع'+(c.rem<=0&&+o.got>0?' – مدفوعة':'')]);if(part)ex.push(['المدفوع',money(o.got)+' ر.ع'],['المتبقي',money(c.rem)+' ر.ع']);if(+o.late>0)ex.push(['مدة التأخير',nDays(+o.late),1]);if(+o.fee>0)ex.push([late?'رسوم التأخير حتى اليوم':'رسوم التأخير',money(o.fee)+' ر.ع',1]);
- const yT=300+130,yL=yT+236,yE=yL+250,yP=yE+ex.length*70+30,yA=yP+40,yW=yA+180,hW=wl.length?wl.length*50+100:0,yX=yW+(hW?hW+38:10),hX=300,yK=yX+hX+58,uH=o.note||o.upd?44:0,H=yK+kl.length*44+150+M+uH;
+ if(o.tel)ex.push(['رقم الهاتف',tel(o.tel)]);if(c.rel)ex.push(['تم التسليم',full(c.rel,1)]);if(c.fee>0)ex.push(['أجرة الموقف',money(o.price)+' ر.ع'+(c.rem<=0&&+o.got>0?' – مدفوعة':'')]);if(part)ex.push(['المدفوع',money(o.got)+' ر.ع'],['المتبقي',money(c.rem)+' ر.ع']);if(+o.late>0)ex.push(['مدة التأخير',nDays(+o.late),1]);
+ const yT=300+130,yL=yT+236,yE=yL+250,yP=yE+ex.length*70+30,yA=yP+40,hF=c.lf>0?118:0,yW=yA+180+hF,hW=wl.length?wl.length*50+100:0,yX=yW+(hW?hW+38:10),hX=300,yK=yX+hX+58,uH=o.note||o.upd?44:0,H=yK+kl.length*44+150+M+uH;
  cv.width=W;cv.height=H;x.textBaseline='middle';
  let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1a0908');g.addColorStop(1,'#3a1412');x.fillStyle=g;x.fillRect(0,0,W,H);
  x.save();rr(M,M,W-2*M,H-2*M,46);x.clip();x.fillStyle='#fffcf5';x.fillRect(0,0,W,H);
@@ -78,6 +80,8 @@ function draw(o){const c=info(o),cv=document.createElement('canvas'),x=cv.getCon
  /* المبلغ */
  T(c.fee>0?'المطلوب الآن':'المبلغ',W-I,yA+38,29,600,MU);ft(82,800);const am=money(c.fee>0?c.tot:o.price),aw=x.measureText(am).width;T(am,W-I,yA+104,82,800,A,'right','ltr');T('ر.ع',W-I-aw-18,yA+116,38,700,A);
  const sc=c.st==='مدفوع'?'#1d7a4c':c.st==='—'?MU:c.st==='غير مدفوع'||c.st==='متأخر'?'#b3261e':'#a35f08';ft(46,800);const stw=x.measureText(c.st).width+76;x.save();x.translate(I+stw/2+8,yA+84);x.rotate(-.06);x.strokeStyle=sc;x.lineWidth=5;rr(-stw/2,-46,stw,92,20);x.stroke();x.lineWidth=2;rr(-stw/2+9,-37,stw-18,74,13);x.stroke();T(c.st,0,2,46,800,sc,'center');x.restore();
+ /* رسوم التأخير = مبلغ التأخير (فوق ملاحظة الـ 300 بيسة) */
+ if(hF){const yF=yA+184,pc=c.lfp?'#1d7a4c':'#b3261e';x.fillStyle=c.lfp?'#eaf6ee':'#fdeeea';rr(I-16,yF,W-2*I+32,hF-14,22);x.fill();x.strokeStyle=c.lfp?'#a9d5b7':'#e7b5ab';x.lineWidth=2;x.stroke();T('رسوم التأخير',W-I-6,yF+(hF-14)/2-2,34,800,INK);const am2=money(c.lf)+' ر.ع';fit('= '+am2,I+6,yF+(hF-14)/2-14,44,800,pc,'left',420,'ltr');T(c.lfp?'دفع':'غير مدفوع',I+6,yF+(hF-14)/2+30,24,700,pc,'left')}
  /* التنبيه */
  if(hW){x.fillStyle='#fdeeea';rr(I-16,yW,W-2*I+32,hW,24);x.fill();x.strokeStyle='#e7b5ab';x.lineWidth=2;x.stroke();const X=W-I-26;x.fillStyle='#b3261e';x.beginPath();x.arc(X,yW+44,21,0,7);x.fill();T('!',X,yW+46,32,800,'#fff','center');T('تنبيه مهم',X-36,yW+45,33,800,'#b3261e');wl.forEach((l,i)=>T(l,W-I-10,yW+100+i*50-6,32,500,'#5f1712'))}
  /* رقم التحويل (منفصل عن رقم التواصل أسفل البطاقة) */
