@@ -283,6 +283,20 @@ header{padding-top:calc(8px + var(--sat))!important}
 #print tr{break-inside:avoid}
 #print .pf{margin-top:8px;border-top:2px solid #7b2e29;padding-top:4px;display:flex;justify-content:space-between;font-size:10px;color:#555}
 html.dkm [data-a=zt],html.dkm [data-a=maint],html.dkm [data-a=unmaint],html.dkm [data-a=bbon],html.dkm [data-a=bboff],html.dkm [data-a=bbreg],html.dkm [data-a=edit],html.dkm [data-a=del],html.dkm [data-a=unrel],html.dkm [data-a=editpay],html.dkm [data-a=delpay],html.dkm [data-a=imp],html.dkm [data-a=impgo],html.dkm [data-a=exp],html.dkm [data-a=mdup],html.dkm [data-a=conf],html.dkm [data-a=day],html.dkm [data-a=excel],html.dkm [data-a=msum],html.dkm [data-a=waSum],html.dkm label:has(#w_out),html.dkm label:has(#w_bb),html.dkm #amtbar{display:none!important}
+@media print{html,html:root{color-scheme:light!important;background:#fff!important}}
+#print .six{display:grid;gap:9px;margin:14px 0 10px}
+#print .six>div{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:14px;border:1.5px solid #d9c9a3;border-radius:12px;padding:13px 16px;background:#fbf8f0;break-inside:avoid}
+#print .six i{font-style:normal;width:38px;height:38px;border-radius:50%;background:#7b2e29;color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
+#print .six b{display:block;font-size:17px;color:#1a1a1a}
+#print .six small{display:block;font-size:12.5px;color:#555!important;margin-top:2px}
+#print .six strong{font-size:27px;font-weight:900;color:#5a1d1a;white-space:nowrap}
+#print .six strong u{text-decoration:none;font-size:14px;font-weight:700}
+#print .six .h{background:#7b2e29;border-color:#d4af37}
+#print .six .h b,#print .six .h strong{color:#fff}
+#print .six .h small{color:#f3e3bd!important}
+#print .six .h i{background:#d4af37;color:#3a1210}
+.lfst{width:100%;font-size:13px;margin-top:8px}.lfst td,.lfst th{padding:7px 4px;text-align:center}.lfst tr[data-id]{cursor:pointer}
+html.dkm [data-a=lfrep]{display:none!important}
 html.dkm #st{pointer-events:none}
 html.dkm .dkbp{display:none!important}
 </style><script>/* لون الخلفية يتغير كل أسبوع (بتوقيت مسقط، يبدأ الأسبوع الاثنين) */
@@ -329,7 +343,7 @@ const lateDays=v=>{const D=due(v);if(new Date()<=D)return 0;return Math.max(0,Ma
 const over=v=>v.arrivalTime?new Date()>due(v):lateDays(v)>0;
 const dueToday=v=>!over(v)&&ymd(due(v))===today();
 const left=v=>{if(dueToday(v)&&!v.arrivalTime)return'يستحق اليوم';if(over(v)){const n=lateDays(v);return n?'متأخر '+n+' يوم':'انتهى الوقت'}const ms=due(v)-new Date();return v.arrivalTime?Math.floor(ms/864e5)+' يوم و '+Math.floor(ms%864e5/36e5)+' ساعة متبقية':Math.ceil(ms/864e5)+' يوم متبقي'};
-const inOut=v=>v.zone==='out',OUT_N=40,sepAcc=v=>v.zone==='out'||isBB(v);let zt='main',ofl='all';const APP_VER='2026-12-25-lt1';
+const inOut=v=>v.zone==='out',OUT_N=40,sepAcc=v=>v.zone==='out'||isBB(v);let zt='main',ofl='all';const APP_VER='2026-12-25-lt1-six1';
 const act=()=>V.filter(v=>!v.releasedAt),bySpot=z=>{const m={};act().forEach(v=>{if((z==='out')===(v.zone==='out'))m[v.spot]=v});return m},EXTRA=[{days:2,amount:1},{days:3,amount:1},{days:4,amount:1.5},{days:5,amount:2}],RT=()=>{const m=new Map(EXTRA.map(r=>[r.days,r]));S.rates.forEach(r=>m.set(r.days,r));return[...m.values()].sort((a,b)=>a.days-b.days)},rate=d=>(RT().find(r=>r.days==d)||{amount:0}).amount;
 const uid=()=>Math.random().toString(36).slice(2,10),r3=x=>Math.round(x*1000)/1000;
 const legacyAmt=v=>v.paidAmt!=null?(+v.paidAmt||0):(v.paid?(+v.price||0):0);
@@ -436,7 +450,7 @@ let lastDue=0;setInterval(()=>{try{const n=dueNotes().length;if(n!==lastDue){if(
 const LATE_RATE=0.3;
 const lateList=()=>act().map(v=>({v,d:lateDays(v)})).filter(x=>x.d>0).sort((a,b)=>b.d-a.d);
 const lateBox=()=>{const L=lateList(),days=L.reduce((s,x)=>s+x.d,0),tot=r3(days*LATE_RATE);
- return `<div class=obox style="margin:12px 0;border-color:#ff5a5a"><div class=bbh><span class=outl style="background:#d64545;color:#fff">⏰</span><b>غرامات التأخير (${money(LATE_RATE)} ر.ع لكل يوم)</b></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div class=c><small>إجمالي الغرامات</small><b class=wa>${moneyT(tot)}</b></div><div class=c><small>سيارات عليها غرامة</small><b>${L.length}</b></div><div class=c><small>مجموع أيام التأخير</small><b>${days}</b></div></div><div style="max-height:50vh;overflow:auto;margin-top:8px">${L.length?L.map(({v,d})=>`<div class=r data-a=det data-id=${v.id}><span class="bd${inOut(v)?' bdo':''}">${inOut(v)?'out-P ':'موقف '}${esc(v.spot)}</span><div><b>${esc(v.plate)}</b>${v.customerName?' · '+esc(v.customerName):''}<br><small>${d} يوم تأخير${rem(v)>0?' · المتبقي '+money(rem(v)):''}</small></div><span class=wa>${money(r3(d*LATE_RATE))}</span></div>`).join(''):'<p class=mu>لا يوجد متأخرون</p>'}</div><button class=b2 data-a=waLate>💬 تقرير المتأخرين</button></div>`};
+ return `<div class=obox style="margin:12px 0;border-color:#ff5a5a"><div class=bbh><span class=outl style="background:#d64545;color:#fff">⏰</span><b>غرامات التأخير (${money(LATE_RATE)} ر.ع لكل يوم)</b></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div class=c><small>إجمالي الغرامات</small><b class=wa>${moneyT(tot)}</b></div><div class=c><small>سيارات عليها غرامة</small><b>${L.length}</b></div><div class=c><small>مجموع أيام التأخير</small><b>${days}</b></div></div><div style="max-height:50vh;overflow:auto;margin-top:8px">${L.length?L.map(({v,d})=>`<div class=r data-a=det data-id=${v.id}><span class="bd${inOut(v)?' bdo':''}">${inOut(v)?'out-P ':'موقف '}${esc(v.spot)}</span><div><b>${esc(v.plate)}</b>${v.customerName?' · '+esc(v.customerName):''}<br><small>${d} يوم تأخير${rem(v)>0?' · المتبقي '+money(rem(v)):''}</small></div><span class=wa>${money(r3(d*LATE_RATE))}</span></div>`).join(''):'<p class=mu>لا يوجد متأخرون</p>'}</div><button class=b2 data-a=waLate>💬 تقرير المتأخرين</button>${WK?'':'<button class=b2 data-a=lfrep style="display:block;width:auto;margin:8px auto 0;padding:7px 16px;font-size:13px">📋 بيان رسوم التأخير</button>'}</div>`};
 const lateText=()=>{const L=lateList(),tot=r3(L.reduce((s,x)=>s+x.d,0)*LATE_RATE);return `⏰ *تقرير المتأخرين* — ${today()}\n(غرامة ${money(LATE_RATE)} ر.ع لكل يوم)\n🚗 عدد المتأخرين: ${L.length}\n💰 إجمالي الغرامات: ${money(tot)} ر.ع`+(L.length?'\n\n'+L.map(({v,d})=>'• '+v.plate+' (موقف '+v.spot+'): '+d+' يوم = '+money(r3(d*LATE_RATE))).join('\n'):'')};
 const idle=()=>!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'');
 async function init(){const l=loc();V=l.V||[];S={...DEF,...(l.S||{})};pend=l.pend||{};render();
@@ -712,6 +726,15 @@ const lateLine=v=>{if(+v.lateFee)return'';const i=lateInfo(v);if(!(i.d>0))return
 const lateBtn=v=>{if(+v.lateFee||WK)return'';const i=lateInfo(v);return i.d>0?`<button class=b2 data-a=lfpay data-id=${v.id}>💰 دفع غرامة التأخير (${money(i.f)})</button>`:''};
 const feeDue=v=>v.lateFeePaid?0:(+v.lateFee||lateInfo(v).f);
 async function payAll(v){const f=feeDue(v),r=rem(v);if(!(r>0||f>0))return;if(r>0){v.pays=[...plist(v).map(p=>({...p})),{id:uid(),d:today(),a:r,t:new Date().toISOString()}];syncPay(v)}if(f>0){v.lateFee=r3(f);v.lateFeePaid=true;v.lateFeePaidAt=today()}if(await put(v)){toast('تم تسجيل السداد');detail(v)}}
+/* بيان رسوم التأخير: المجموع والمدفوع وغير المدفوع (عرض فقط، لا يغيّر أي سجل ولا يضيف ديناً) */
+const feeRows=()=>V.map(v=>{const i=lateInfo(v),f=+v.lateFee||0,ov=r3(pa(v)-(+v.price||0));
+ if(f>0&&v.lateFeePaid)return{v,d:i.d,a:f,p:1,t:v.lateFeePaidAt||v.paidAt||v.arrivalDate};
+ if(!f&&i.d>0&&ov>0)return{v,d:i.d,a:ov,p:1,t:v.paidAt||v.arrivalDate};
+ const a=f||(v.lateFeePaid?0:i.f);return a>0?{v,d:i.d,a,p:0,t:v.releasedAt?ymd(new Date(v.releasedAt)):today()}:null}).filter(Boolean).sort((a,b)=>String(b.t).localeCompare(String(a.t)));
+function feeSheet(mk,k){MASKON=1;try{mk=mk==null?today().slice(0,7):mk;k=k||'all';const A=feeRows(),ms=[...new Set([today().slice(0,7),...A.map(x=>String(x.t).slice(0,7))])].sort().reverse(),M=A.filter(x=>!mk||String(x.t).startsWith(mk)),s=L=>r3(L.reduce((q,x)=>q+x.a,0)),P=M.filter(x=>x.p),U=M.filter(x=>!x.p),T=s(M),L=k==='p'?P:k==='u'?U:M;
+ sheet(`<h3>📋 بيان رسوم التأخير</h3><label>الشهر<select id=lf_m data-k=${k}>${ms.map(x=>`<option value="${x}"${x===mk?' selected':''}>${monLbl(x)}</option>`).join('')}<option value=""${mk?'':' selected'}>كل الأشهر</option></select></label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0"><div class=c><small>المجموع</small><b>${moneyT(T)}</b><small>${M.length} سيارة</small></div><div class=c><small>المدفوع</small><b class=ok>${moneyT(s(P))}</b><small>${P.length} سيارة</small></div><div class=c><small>غير المدفوع</small><b class=wa>${moneyT(s(U))}</b><small>${U.length} سيارة</small></div></div>${T>0&&!MSK()?`<p style="text-align:center;font-weight:700;margin:6px 0">استفدنا ${money(s(P))} ر.ع من أصل ${money(T)} (${Math.round(s(P)/T*100)}%)</p>`:''}<div class=bf>${[['all','الكل'],['p','المدفوع'],['u','غير المدفوع']].map(([q,n])=>`<button class="${q===k?'on':''}" data-a=lfrep data-m="${mk}" data-k=${q}>${n}</button>`).join('')}</div>${L.length?`<table class=lfst><tr><th>السيارة</th><th>الأيام</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th></tr>${L.map(x=>`<tr data-a=det data-id=${x.v.id}><td><b>${esc(x.v.plate)||'—'}</b><br><small>${inOut(x.v)?'out-P ':'موقف '}${esc(x.v.spot)}</small></td><td>${x.d||'—'}</td><td>${moneyT(x.a)}</td><td class=${x.p?'ok':'wa'}>${x.p?'مدفوع':'غير مدفوع'}</td><td><small>${x.p||x.v.releasedAt?x.t:'داخل الآن'}</small></td></tr>`).join('')}</table>`:'<p class=mu>لا توجد رسوم تأخير</p>'}<p class=mu style="font-size:12.5px">المدفوع بتاريخ الدفع، وغير المدفوع بتاريخ خروج السيارة. للعرض فقط ولا يُضاف إلى ديون العملاء.</p><button class=b2 data-a=close>إغلاق</button>`)}finally{MASKON=0}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a=lfrep]');if(b&&!WK&&!DKM())feeSheet(b.dataset.m,b.dataset.k)});
+document.addEventListener('change',e=>{if(e.target.id==='lf_m')feeSheet(e.target.value,e.target.dataset.k)});
 function lfSheet(v){const i=lateInfo(v);sheet(`<h3>دفع غرامة التأخير</h3><div class=kv><div>🚗 ${esc(v.plate)} · ${esc(v.customerName)||'—'}</div><div>⏱ ${i.d} يوم × ${LATE_RATE} = ${money(i.f)} ر.ع.</div></div><label>المبلغ المستلم (ر.ع.)<input id=lf_a inputmode=decimal value="${i.f}"></label><div class=bt><button class=b data-a=lfok data-id=${v.id}>تأكيد الدفع</button><button class=b2 data-a=det data-id=${v.id}>رجوع</button></div>`)}
 async function lfOk(v){const a=parseFloat(String($('#lf_a').value).replace(',','.'));if(!(a>0))return toast('اكتب مبلغاً صحيحاً');v.lateFee=r3(a);v.lateFeePaid=true;v.lateFeePaidAt=today();if(await put(v)){toast('تم تسجيل دفع الغرامة');detail(v)}}
 /* سداد المبالغ السابقة من نافذة الموقف: الدفعة تُسجّل على الزيارة القديمة نفسها، ولا تُرسل أي رسالة */
@@ -757,43 +780,38 @@ function sumText(){const P=pays().filter(p=>p.d===today());return sumText0()+(P.
 function sumText0(){const C=cnt(),A=act(),dd=daily(),inc=dd.find(x=>x.d===today())||{n:0,a:0};return `🅿️ *تقرير المواقف* — ${today()}\n💰 دخل اليوم: *${money(inc.a)} ر.ع* (${inc.n} مبلغ)\n🚗 مشغول: ${C.occ} | متاح: ${C.free} | صيانة: ${C.mt}\n⏰ متأخرون: ${A.filter(over).length}\n💵 غير مدفوع: ${money(unpaidSum())} ر.ع\n🏢 BP: ${V.filter(isBB).length} سيارة | مدفوع ${money(paysB().reduce((s,p)=>s+p.a,0))} | غير مدفوع ${money(unpaidOf(V.filter(isBB)))} ر.ع`}
 
 /* ===== الملخص الشهري PDF: صفحة واحدة لكل شهر (عرض فقط، لا يغيّر البيانات) ===== */
-const catK=v=>isBB(v)?'bp':(inOut(v)?'op':'mn');
-function monthStats(mk){
- const inM=d=>(d||'').startsWith(mk),Z=()=>({n:0,price:0,paidP:0,unpP:0,late:0,rec:0,pays:0,recC:0}),C={mn:Z(),bp:Z(),op:Z()},days={};
- V.forEach(v=>{if(!inM(v.arrivalDate))return;const c=C[catK(v)],pr=+v.price||0,pd=pa(v);c.n++;c.price+=pr;c.paidP+=Math.min(pd,pr);c.unpP+=rem(v);c.late+=(v.lateFeePaid?0:+v.lateFee||0);(days[v.arrivalDate]??={a:0,c:0}).c++});
- pays0().forEach(p=>{if(!inM(p.d))return;const c=C[catK(p.v)];c.rec+=p.a;c.pays++;if(inM(p.v.arrivalDate))c.recC+=p.a;(days[p.d]??={a:0,c:0}).a+=p.a});
- const T=Z();Object.values(C).forEach(c=>{Object.keys(T).forEach(k=>T[k]=r3(T[k]+c[k]));Object.keys(c).forEach(k=>c[k]=r3(c[k]))});
- return{C,T,days:Object.keys(days).sort().map(d=>({d,...days[d]}))}
+function monthSix(mk){
+ const inM=d=>(d||'').startsWith(mk),R={n:0,price:0,rem:0,paid:0,unp:0,part:0,free:0,cur:0,prev:0,adv:0,fee:0};
+ V.forEach(v=>{if(!inM(v.arrivalDate))return;const r=rem(v);R.n++;R.price+=+v.price||0;R.rem+=r;if(r>0){R.unp++;if(pa(v)>0)R.part++}else{R.paid++;if(!(+v.price>0))R.free++}});
+ pays0().forEach(p=>{if(!inM(p.d))return;const a=(p.v.arrivalDate||'').slice(0,7);R[a===mk?'cur':a>mk?'adv':'prev']+=p.a;if(p.f)R.fee+=p.a});
+ R.all=R.cur+R.prev+R.adv;for(const k in R)R[k]=r3(R[k]);return R
 }
 const MON_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const monLbl=k=>{const[y,m]=k.split('-').map(Number);return MON_AR[m-1]+' '+y};
 function monthSheet(){
  let to='خالد بن راشد المحروقي';try{to=localStorage.pk_to||to}catch(e){}
  const d=new Date(),opts=[];for(let i=0;i<18;i++){const x=new Date(d.getFullYear(),d.getMonth()-i,1),k=x.getFullYear()+'-'+pad(x.getMonth()+1);opts.push(`<option value="${k}">${monLbl(k)}${i?'':' (الحالي)'}</option>`)}
- sheet(`<h3>📄 الملخص الشهري PDF</h3><div style="color:var(--mu);font-size:13px;margin-bottom:8px">صفحة واحدة مرتبة وموجزة للشهر الذي تختاره (كل السيارات: رئيسي وBP وout-P).</div>
+ sheet(`<h3>📄 الملخص الشهري PDF</h3><div style="color:var(--mu);font-size:13px;margin-bottom:8px">صفحة واحدة بستة بنود واضحة للشهر الذي تختاره (كل السيارات: رئيسي وBP وout-P).</div>
  <label>الشهر<select id=ms_m>${opts.join('')}</select></label><label>موجّه إلى السيد/<input id=ms_to value="${esc(to)}"></label>
  <button class=b data-a=msgo style="margin-top:10px;width:100%">📄 إنشاء PDF</button><button class=b2 data-a=close style="margin-top:8px;width:100%">إغلاق</button>`)
 }
 function monthDoc(mk,to){
- const{C,T,days}=monthStats(mk),dt=new Date(),m=monLbl(mk),hasL=T.late>0,N={mn:'الرئيسي',bp:'BP',op:'out-P'};
- const r1=k=>{const c=C[k];return `<tr><td class=l>${N[k]}</td><td>${c.n}</td><td>${money(c.price)}</td><td>${money(c.paidP)}</td><td>${money(c.unpP)}</td>${hasL?`<td>${money(c.late)}</td>`:''}</tr>`};
- const r2=k=>{const c=C[k];return `<tr><td class=l>${N[k]}</td><td>${c.pays}</td><td>${money(c.rec)}</td><td>${money(c.recC)}</td><td>${money(r3(c.rec-c.recC))}</td></tr>`};
+ const R=monthSix(mk),dt=new Date(),m=monLbl(mk),[y,mm]=mk.split('-').map(Number),last=new Date(y,mm,0).getDate(),O=' <u>ر.ع</u>';
  const dh=(()=>{try{return new Intl.DateTimeFormat('ar-OM-u-ca-islamic-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(dt)}catch(e){return''}})();
- const per=Math.ceil(days.length/3)||1,grp=[0,1,2].map(i=>days.slice(i*per,(i+1)*per)).filter(g=>g.length);
- const dayTbl=g=>`<table><tr><th>اليوم</th><th>سيارات</th><th>الدخل</th></tr>${g.map(x=>`<tr><td>${x.d.slice(8)}</td><td>${x.c||'—'}</td><td>${x.a?money(x.a):'—'}</td></tr>`).join('')}</table>`;
+ const it=(n,t,s,x,h)=>`<div${h?' class=h':''}><i>${n}</i><div><b>${t}</b><small>${s}</small></div><strong>${x}</strong></div>`;
  return `<div class=bsm>بسم الله الرحمن الرحيم</div>
  <div class=hd><div><div class=co>🅿️ مواقف المحروقي</div><div class=en>Al Mahrouqi Car Parking</div></div><div class=meta><div><b>التاريخ:</b> ${ymd(dt)}</div>${dh?`<div><b>الموافق:</b> ${esc(dh)}</div>`:''}</div></div>
- <div class=ttl><span>الملخص الشهري – ${m}</span></div>
- <div class=intro>الحمد لله رب العالمين، والصلاة والسلام على نبينا محمد وآله وصحبه أجمعين. تتقدم إدارة <b>مواقف المحروقي</b> ${to?`إلى السيد/ <b>${esc(to)}</b> – حفظه الله ورعاه – `:''}بملخص أعمال شهر <b>${m}</b>، وفيه خلاصة الدخل والسيارات والمبالغ غير المسددة في صفحة واحدة، سائلين المولى التوفيق والسداد.</div>
- <div class=sumr><div class=h><small>المستلم في الشهر (ر.ع)</small><strong>${money(T.rec)}</strong></div><div><small>سيارات حضرت في الشهر</small><strong>${T.n}</strong></div><div><small>عدد المبالغ المستلمة</small><strong>${T.pays}</strong></div><div><small>غير المدفوع من سيارات الشهر</small><strong>${money(r3(T.unpP+T.late))}</strong></div></div>
- <h5>أولاً: سيارات هذا الشهر (قيمة الأجور = المدفوع + غير المدفوع)</h5>
- <table><tr><th>الحساب</th><th>عدد السيارات</th><th>قيمة الأجور</th><th>المدفوع منها</th><th>غير المدفوع</th>${hasL?'<th>رسوم تأخير غير مدفوعة</th>':''}</tr>${r1('mn')}${r1('bp')}${r1('op')}<tr class=tot><td class=l>الإجمالي (ر.ع)</td><td>${T.n}</td><td>${money(T.price)}</td><td>${money(T.paidP)}</td><td>${money(T.unpP)}</td>${hasL?`<td>${money(T.late)}</td>`:''}</tr></table>
- <h5>ثانياً: المبالغ المستلمة خلال الشهر (بتاريخ الدفع)</h5>
- <table><tr><th>الحساب</th><th>عدد المبالغ</th><th>المستلم في الشهر</th><th>عن سيارات هذا الشهر</th><th>عن سيارات أشهر أخرى</th></tr>${r2('mn')}${r2('bp')}${r2('op')}<tr class=tot><td class=l>الإجمالي (ر.ع)</td><td>${T.pays}</td><td>${money(T.rec)}</td><td>${money(T.recC)}</td><td>${money(r3(T.rec-T.recC))}</td></tr></table>
- <div class=note>توضيح: الجدول الأول يخص السيارات التي حضرت في ${m} وما سُدّد عنها حتى اليوم وما بقي. والجدول الثاني يخص النقد المستلم فعلاً خلال ${m}، وقد يشمل مبالغ سيارات أشهر أخرى سُدّدت في هذا الشهر؛ لذلك يختلف عن مجموع الجدول الأول.</div>
- <h5>ثالثاً: الحركة اليومية</h5>
- ${grp.length?`<div class=days>${grp.map(dayTbl).join('')}</div>`:'<div class=none>لا توجد حركة في هذا الشهر</div>'}
- <div class=bye>والله ولي التوفيق</div>
+ <div class=ttl><span>ملخص شهر ${m}</span></div>
+ <div class=intro>${to?`السيد/ <b>${esc(to)}</b> المحترم، `:''}هذا ملخص المواقف من يوم 1 إلى يوم ${last} ${m}:</div>
+ <div class=six>
+ ${it(1,'دخل الشهر المسجّل','أجرة كل سيارات الشهر، من دفع ومن لم يدفع',money(R.price)+O)}
+ ${it(2,'عدد الذين دفعوا','دفعوا الأجرة كاملة'+(R.free?` (منهم ${R.free} بلا أجرة)`:''),R.paid)}
+ ${it(3,'عدد الذين لم يدفعوا',`الباقي عليهم ${money(R.rem)} ر.ع`+(R.part?` (منهم ${R.part} دفعوا جزءاً)`:''),R.unp)}
+ ${it(4,'مبالغ دخلت من الشهر الماضي وما قبله','ديون سابقة دفعها أصحابها في هذا الشهر',money(R.prev)+O)}
+ ${it(5,'مجموع المبالغ التي دخلت في الشهر',`من هذا الشهر ${money(R.cur)} + من السابق ${money(R.prev)}`+(R.adv?` + دفع مقدّم ${money(R.adv)}`:'')+(R.fee?` — منها رسوم تأخير ${money(R.fee)}`:''),money(R.all)+O,1)}
+ ${it(6,'عدد السيارات',`من يوم 1 إلى يوم ${last}`,R.n)}
+ </div>
+ <div class=note>الأعداد حسب المسجّل حتى تاريخ إصدار هذا الملخص.</div>
  <div class=endblk><div class=sigs><div><div>إعداد</div><div class=ln>التوقيع</div></div><div><div>الإدارة</div><div class=ln>التوقيع</div></div></div>
  <div class=pf><span>مواقف المحروقي</span><span>صدر بتاريخ ${ymd(dt)}</span><span>تصميم Wail Elzain</span></div></div>`
 }
