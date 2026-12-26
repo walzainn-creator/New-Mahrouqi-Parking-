@@ -989,4 +989,67 @@ document.addEventListener('change',e=>{if(e.target.id==='w_out'&&W){wsave();W.zo
  }catch(e){}
 })();
 </script>
+<style id=whcss>
+#whov{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center}
+#whsh{background:var(--cd,#fff);color:var(--tx,#1a2230);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;animation:whup .22s ease-out;direction:rtl;font-family:inherit}
+@keyframes whup{from{transform:translateY(40%);opacity:0}to{transform:none;opacity:1}}
+#whsh .whg{width:44px;height:5px;border-radius:3px;background:var(--bd,#ccc);margin:2px auto 10px}
+#whsh h4{margin:0 0 6px;text-align:center;font-size:20px;font-weight:700}
+.whw{position:relative;display:flex;direction:ltr;height:220px;margin:4px 0 12px}
+.whw::before{content:"";position:absolute;left:0;right:0;top:88px;height:44px;border-radius:14px;background:var(--pr,#0b6bcb);opacity:.14;pointer-events:none}
+.whc{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:88px 0;box-sizing:border-box;-webkit-mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);overscroll-behavior:contain;touch-action:pan-y}
+.whc::-webkit-scrollbar{display:none}
+.whc.d{flex:3.2}.whc.d .whi{font-size:16px}.whc.d .whi.on{font-size:18px}
+.whi{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:18px;color:var(--mu,#6b7686);cursor:pointer;white-space:nowrap;transition:color .12s,font-size .12s}
+.whi.on{color:var(--tx,#1a2230);font-weight:800;font-size:21px}
+#whok{width:100%;border:0;border-radius:999px;padding:15px;font-size:17px;font-weight:800;background:var(--pr,#0b6bcb);color:#fff;font-family:inherit;cursor:pointer}
+#whclr{display:block;margin:10px auto 0;background:none;border:0;color:var(--mu,#6b7686);font-size:14px;font-family:inherit;cursor:pointer}
+</style>
+<script>
+/* منتقي المواعيد بعجلات (تحسين شكلي فقط): يضبط قيمة حقل التاريخ/الوقت الأصلي ثم يطلق input و change — لا يغيّر أي منطق أو بيانات */
+(()=>{
+const P2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+P2(d.getMonth()+1)+'-'+P2(d.getDate());
+const pd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const PAIRS={w_date:'w_time',f_date:'f_time',bk_d:'bk_t',nt_d:'nt_t',f_rd:'f_rt',w_nd:'w_nt'};
+const REV=Object.fromEntries(Object.entries(PAIRS).map(([a,b])=>[b,a]));
+const AR=new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long'});
+const lab=(d,t0)=>{const k=Math.round((d-t0)/864e5);const base=AR.format(d);return k===0?'اليوم · '+base:k===-1?'أمس · '+base:k===1?'غداً · '+base:base};
+function open(el){
+ const dEl=el.type==='date'?el:document.getElementById(REV[el.id]||''),tEl=el.type==='time'?el:document.getElementById(PAIRS[el.id]||'');
+ const D=(dEl&&dEl.type==='date')?dEl:null,T=(tEl&&tEl.type==='time')?tEl:null;if(!D&&!T)return;
+ const t0=new Date();t0.setHours(0,0,0,0);
+ let items=[],di=0;
+ if(D){let mx=pd(D.max),mn=pd(D.min),cur=pd(D.value)||(mx&&mx<t0?mx:t0);
+  let a=mn||new Date((mx||t0).getTime()-(mx?400:60)*864e5),b=mx||new Date((mn||t0).getTime()+400*864e5);
+  if(cur<a)a=cur;if(cur>b)b=cur;
+  for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))items.push(new Date(d));
+  di=Math.max(0,items.findIndex(d=>ymd(d)===ymd(cur)))}
+ let h12=9,mi=0,pm=0,empty=false;
+ if(T){const m=/^(\d\d):(\d\d)/.exec(T.value);empty=!m;const n=new Date();const H=m?+m[1]:n.getHours(),M=m?+m[2]:n.getMinutes();pm=H>=12?1:0;h12=H%12||12;mi=M}
+ const ov=document.createElement('div');ov.id='whov';
+ const col=(cls,arr,idx)=>`<div class="whc ${cls}" data-n="${cls}">${arr.map((t,i)=>`<div class="whi${i===idx?' on':''}" data-i=${i}>${t}</div>`).join('')}</div>`;
+ const hrs=[...Array(12)].map((_,i)=>String(i+1)),mins=[...Array(60)].map((_,i)=>P2(i)),ap=['ص','م'];
+ ov.innerHTML=`<div id=whsh><div class=whg></div><h4>${D&&T?'اختيار الموعد':D?'اختيار التاريخ':'اختيار الوقت'}</h4><div class=whw>${D?col('d',items.map(d=>lab(d,t0)),di):''}${T?col('h',hrs,h12-1)+col('m',mins,mi)+col('a',ap,pm):''}</div><button id=whok type=button></button>${T&&empty?'<button id=whclr type=button>بدون وقت</button>':''}</div>`;
+ document.body.appendChild(ov);
+ const cols={};ov.querySelectorAll('.whc').forEach(c=>{cols[c.dataset.n]=c;const idx={d:di,h:h12-1,m:mi,a:pm}[c.dataset.n];c.scrollTop=idx*44;
+  let tm;c.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{upd()},60);mark(c)});
+  c.addEventListener('click',e=>{const i=e.target.closest('.whi');if(i)c.scrollTo({top:i.dataset.i*44,behavior:'smooth'})})});
+ const idx=c=>Math.max(0,Math.min(c.children.length-1,Math.round(c.scrollTop/44)));
+ function mark(c){const k=idx(c);[...c.children].forEach((x,i)=>x.classList.toggle('on',i===k))}
+ let clr=false;
+ function val(){const o={};if(D)o.d=items[idx(cols.d)];if(T){let h=idx(cols.h)+1,m=idx(cols.m),a=idx(cols.a);o.t=P2((h%12)+(a?12:0))+':'+P2(m);o.tt=h+':'+P2(m)+' '+ap[a]}return o}
+ function upd(){const o=val(),b=ov.querySelector('#whok');b.textContent='تأكيد'+(o.d?' · '+AR.format(o.d):'')+(o.t&&!clr?' · '+o.tt:'')}
+ const close=()=>ov.remove();
+ ov.addEventListener('click',e=>{if(e.target===ov)close()});
+ ov.querySelector('#whclr')?.addEventListener('click',()=>{clr=true;ov.querySelector('#whok').click()});
+ ov.querySelector('#whok').addEventListener('click',()=>{const o=val();const fire=x=>{x.dispatchEvent(new Event('input',{bubbles:true}));x.dispatchEvent(new Event('change',{bubbles:true}))};
+  if(D&&o.d){D.value=ymd(o.d);fire(D)}if(T){T.value=clr?'':o.t;fire(T)}close()});
+ upd();
+}
+const isT=e=>e&&e.tagName==='INPUT'&&(e.type==='date'||e.type==='time')&&!e.disabled&&e.id!=='dp';
+document.addEventListener('pointerdown',e=>{if(isT(e.target))e.target.readOnly=true},true);
+document.addEventListener('click',e=>{if(isT(e.target)){e.preventDefault();e.target.blur();if(!document.getElementById('whov'))open(e.target)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('whov')?.remove()});
+})();
+</script>
 </body></html>
