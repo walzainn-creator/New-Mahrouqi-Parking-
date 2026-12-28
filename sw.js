@@ -4,7 +4,7 @@
    مهم: كل تطبيقات walzainn-creator.github.io تتشارك نفس ذاكرة المتصفح،
    لذلك هذا الملف يحذف ذاكرته القديمة فقط ولا يلمس ذاكرة أي تطبيق آخر. */
 const PREFIX = "pk-";                 // بادئة خاصة بهذا التطبيق فقط
-const CACHE = "pk-v46";                   // ملفات التطبيق (غيّر الرقم عند كل تحديث)
+const CACHE = "pk-v47";                   // ملفات التطبيق (غيّر الرقم عند كل تحديث)
 const RT = "pk-rt";                         // المكتبات والخطوط الخارجية
 const KEEP = [CACHE, RT].concat([]);
 const CORE = ["./", "./index.html", "./card.js", "./link.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
@@ -78,7 +78,18 @@ async function page(e, req, url) {
   return Promise.race([net.then(r => (r.ok ? r : hit)).catch(() => hit), sleep(NET_TIMEOUT).then(() => hit)]);
 }
 
+self.addEventListener('notificationclick', e => {          // إشعار طلب جديد: يفتح شاشة طلبات الرابط
+  e.notification.close();
+  if (e.notification.data !== 'lk') return;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
+    const w = l.find(c => c.url.split(/[?#]/)[0].replace(/index\.html$/, '') === ROOT);
+    if (w) { w.postMessage('lk'); return w.focus(); }
+    return self.clients.openWindow(ROOT + '#lk');
+  }));
+});
+
 async function local(e, req) {
+  if (/\.sql$/.test(new URL(req.url).pathname)) return fetch(req, { cache: 'no-store' });   // كود التفعيل: الأحدث دائماً
   const c = await caches.open(CACHE);
   const hit = (await c.match(req)) || (await c.match(req, { ignoreSearch: true })) || (await caches.match(req, { ignoreSearch: true }));
   const net = fetch(req).then(res => { if (res.ok) { const cp = res.clone(); c.put(req, cp).catch(() => {}); } return res; });
