@@ -1,6 +1,6 @@
 -- ============================================================
 -- رابط «احجز موقفك بنفسك» — شغّله مرة واحدة: Supabase > SQL Editor > New query > Run
--- إضافة فقط: جدول جديد مستقل وثلاث دوال. لا يغيّر ولا يحذف أي سيارة أو دفعة أو إعداد.
+-- إضافة فقط: جدول جديد مستقل وأربع دوال. لا يغيّر ولا يحذف أي سيارة أو دفعة أو إعداد.
 -- آمن لإعادة التشغيل. الرابط يبقى مغلقاً حتى تفتحه أنت من التطبيق (شاشة طلبات الرابط).
 -- ============================================================
 create table if not exists public.pk_book (
@@ -11,11 +11,16 @@ create table if not exists public.pk_book (
   pl text not null, ph text not null, nm text not null default '', nt text not null default '',
   wday date, img text, at timestamptz not null default now(), done_at timestamptz
 );
+-- تغيير الموقف: cn الموقف المطلوب، cst حالته، mv عدد مرات التغيير
+alter table public.pk_book add column if not exists cn int;
+alter table public.pk_book add column if not exists cst text not null default '' check (cst in ('','wait','ok','no'));
+alter table public.pk_book add column if not exists cat timestamptz;
+alter table public.pk_book add column if not exists mv int not null default 0;
 create index if not exists pk_book_at on public.pk_book (at);
 alter table public.pk_book enable row level security;
 revoke all on public.pk_book from public, anon, authenticated;
 grant select on public.pk_book to authenticated;
-grant update (st, n, done_at) on public.pk_book to authenticated;
+grant update (st, n, done_at, cn, cst) on public.pk_book to authenticated;
 drop policy if exists "pk book read" on public.pk_book;
 create policy "pk book read" on public.pk_book for select to authenticated using ((select public.pk_ok()));
 drop policy if exists "pk book decide" on public.pk_book;
@@ -31,7 +36,7 @@ begin
   if l is null or coalesce(l->>'on','') <> 'true' then return jsonb_build_object('off', true); end if;
   hold := greatest(0, least(1440, coalesce((l->>'hold')::int, 60)));
   return jsonb_build_object(
-    'today', (now() at time zone 'Asia/Muscat')::date,
+    'mv', true, 'today', (now() at time zone 'Asia/Muscat')::date,
     'fee', coalesce((l->>'fee')::numeric, 0), 'cur', coalesce(l->>'cur',''), 'qr', coalesce(l->>'qr',''), 'link', coalesce(l->>'link',''),
     'rates', (select jsonb_agg(jsonb_build_array(q.days, q.amount) order by q.days) from (
         select distinct on (r.days) r.days, r.amount from (
@@ -46,7 +51,10 @@ begin
               where k->>'st'='w' and k->>'sp' = p.n::text and coalesce(k->>'z','') <> 'out' and coalesce(k->>'d','') ~ '^\d{4}-\d\d-\d\d$'
             union all
             select b.d, b.d + b.days from public.pk_book b
-              where b.st='wait' and b.n = p.n and b.at > now() - make_interval(mins => hold)) o), '[]'::jsonb)) order by p.n)
+              where b.st='wait' and b.n = p.n and b.at > now() - make_interval(mins => hold)
+            union all
+            select b.d, b.d + b.days from public.pk_book b
+              where b.st='in' and b.cst='wait' and b.cn = p.n and b.cat > now() - make_interval(mins => hold)) o), '[]'::jsonb)) order by p.n)
         from (select distinct (e.v)::int n from jsonb_array_elements_text(coalesce(l->'spots','[]'::jsonb)) e(v)) p
         where not coalesce(s->'maint','[]'::jsonb) @> to_jsonb(p.n)
           and not coalesce(s->'bb','[]'::jsonb) @> to_jsonb(p.n)
@@ -88,12 +96,42 @@ begin
   return jsonb_build_object('id', r.id, 'n', r.n, 'amt', r.amt, 'fee', r.fee);
 end $$;
 
+-- تغيير الموقف من هاتف الزبون: قبل التأكيد يتغير الطلب مباشرة، وبعد التسجيل يصل طلب تغيير يوافق عليه الموظف
+create or replace function public.pk_link_move(p_id uuid, p_n int) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare c jsonb; r public.pk_book; v jsonb; z date;
+begin
+  perform pg_advisory_xact_lock(727001);
+  c := public.pk_link();
+  if c ? 'off' then return jsonb_build_object('err','off'); end if;
+  select * into r from public.pk_book where id = p_id for update;
+  if r.id is null or r.st = 'no' or p_n is null then return jsonb_build_object('err','bad'); end if;
+  if r.mv >= 5 then return jsonb_build_object('err','many'); end if;
+  z := r.d + r.days;
+  if z <= (c->>'today')::date then return jsonb_build_object('err','bad'); end if;
+  if r.st = 'in' then
+    select data into v from public.pk_store where kind='v' and id = p_id::text and not deleted;
+    if v is null or coalesce(v->>'releasedAt','') <> '' or v->>'spot' = p_n::text then return jsonb_build_object('err','bad'); end if;
+  elsif r.n = p_n then return jsonb_build_object('err','bad'); end if;
+  if not exists (select 1 from jsonb_array_elements(c->'spots') s where (s->>'n')::int = p_n
+       and not exists (select 1 from jsonb_array_elements(s->'b') i where (i->>0)::date < z and r.d < (i->>1)::date)) then return jsonb_build_object('err','taken'); end if;
+  if r.st = 'wait' then
+    update public.pk_book set n = p_n, mv = mv + 1 where id = p_id;
+    return jsonb_build_object('n', p_n, 'st', 'wait');
+  end if;
+  update public.pk_book set cn = p_n, cst = 'wait', cat = now(), mv = mv + 1 where id = p_id;
+  return jsonb_build_object('n', (v->>'spot')::int, 'cn', p_n, 'cst', 'wait', 'st', 'in');
+end $$;
+
 -- متابعة الطلب: لمن يملك رقمه السري الطويل فقط
 create or replace function public.pk_link_get(p_ids uuid[]) returns jsonb
 language sql stable security definer set search_path = '' as $$
-  select coalesce(jsonb_agg(jsonb_build_object('id', b.id, 'st', b.st, 'n', b.n)), '[]'::jsonb)
-  from public.pk_book b where b.id = any(p_ids[1:20]);
+  select coalesce(jsonb_agg(jsonb_build_object('id', b.id, 'st', b.st, 'cn', b.cn, 'cst', b.cst,
+      'n', case when b.st='in' and v.data->>'spot' ~ '^\d+$' then (v.data->>'spot')::int else b.n end,
+      'out', coalesce(v.data->>'releasedAt','') <> '')), '[]'::jsonb)
+  from public.pk_book b left join public.pk_store v on v.kind='v' and v.id = b.id::text and not v.deleted
+  where b.id = any(p_ids[1:20]);
 $$;
-revoke all on function public.pk_link(), public.pk_link_book(jsonb), public.pk_link_get(uuid[]) from public;
-grant execute on function public.pk_link(), public.pk_link_book(jsonb), public.pk_link_get(uuid[]) to anon, authenticated;
+revoke all on function public.pk_link(), public.pk_link_book(jsonb), public.pk_link_get(uuid[]), public.pk_link_move(uuid,int) from public;
+grant execute on function public.pk_link(), public.pk_link_book(jsonb), public.pk_link_get(uuid[]), public.pk_link_move(uuid,int) to anon, authenticated;
 notify pgrst, 'reload schema';
