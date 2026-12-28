@@ -36,7 +36,7 @@ begin
   if l is null or coalesce(l->>'on','') <> 'true' then return jsonb_build_object('off', true); end if;
   hold := greatest(0, least(1440, coalesce((l->>'hold')::int, 60)));
   return jsonb_build_object(
-    'mv', true, 'today', (now() at time zone 'Asia/Muscat')::date,
+    'mv', true, 'adv', true, 'today', (now() at time zone 'Asia/Muscat')::date,
     'fee', coalesce((l->>'fee')::numeric, 0), 'cur', coalesce(l->>'cur',''), 'qr', coalesce(l->>'qr',''), 'link', coalesce(l->>'link',''),
     'rates', (select jsonb_agg(jsonb_build_array(q.days, q.amount) order by q.days) from (
         select distinct on (r.days) r.days, r.amount from (
@@ -66,7 +66,7 @@ end $$;
 -- إرسال طلب: السعر يُحسب هنا وليس في هاتف الزبون، ولا يُحجز الموقف حتى يؤكد الموظف الدفع.
 create or replace function public.pk_link_book(p jsonb) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
-declare c jsonb; td date; a date; z date; nn int; dd int; pr numeric; pl0 text; ph0 text; w date; r public.pk_book;
+declare c jsonb; sa timestamp; td date; a date; z date; nn int; dd int; pr numeric; pl0 text; ph0 text; w date; r public.pk_book;
 begin
   if p is null or octet_length(p::text) > 520000 then return jsonb_build_object('err','bad'); end if;
   perform pg_advisory_xact_lock(727001);
@@ -77,6 +77,10 @@ begin
   begin a := (p->>'d')::date; w := nullif(p->>'wday','')::date; exception when others then return jsonb_build_object('err','bad'); end;
   nn := (p->>'n')::int; dd := (p->>'days')::int; z := a + dd;
   if a < td or a > td + 60 then return jsonb_build_object('err','date'); end if;
+  -- رقم 0 = حجز مسبق بلا خانة، لمن يصل بعد أكثر من 24 ساعة. ومن يختار خانة يبدأ حسابه خلال 24 ساعة على الأكثر.
+  if coalesce(p->>'t','') ~ '^([01]\d|2[0-3]):[0-5]\d$' then sa := a + (p->>'t')::time; else sa := a; end if;
+  if nn = 0 and sa < (now() at time zone 'Asia/Muscat') + interval '23 hours' then return jsonb_build_object('err','date'); end if;
+  if nn > 0 and sa > (now() at time zone 'Asia/Muscat') + interval '24 hours 15 minutes' then return jsonb_build_object('err','date'); end if;
   if w is not null and (w < a or w > z) then return jsonb_build_object('err','date'); end if;
   if coalesce(p->>'t','') !~ '^(\d\d:\d\d)?$' then return jsonb_build_object('err','bad'); end if;
   pl0 := regexp_replace(coalesce(p->>'pl',''), '\s', '', 'g'); ph0 := regexp_replace(coalesce(p->>'ph',''), '\D', '', 'g');
@@ -88,7 +92,7 @@ begin
   if exists (select 1 from public.pk_book b where b.st='wait' and b.pl = pl0 and b.at > now() - interval '2 days') then return jsonb_build_object('err','dup'); end if;
   if (select count(*) from public.pk_book b where b.st='wait' and b.ph = ph0 and b.at > now() - interval '1 day') >= 5
      or (select count(*) from public.pk_book b where b.at > now() - interval '1 hour') >= 40 then return jsonb_build_object('err','many'); end if;
-  if not exists (select 1 from jsonb_array_elements(c->'spots') s where (s->>'n')::int = nn
+  if nn > 0 and not exists (select 1 from jsonb_array_elements(c->'spots') s where (s->>'n')::int = nn
        and not exists (select 1 from jsonb_array_elements(s->'b') i where (i->>0)::date < z and a < (i->>1)::date)) then return jsonb_build_object('err','taken'); end if;
   insert into public.pk_book (n,d,t,days,amt,fee,pl,ph,nm,nt,wday,img)
   values (nn,a,coalesce(p->>'t',''),dd,pr,(c->>'fee')::numeric,pl0,ph0,left(coalesce(p->>'nm',''),50),left(coalesce(p->>'nt',''),300),w,p->>'img') returning * into r;
@@ -105,7 +109,7 @@ begin
   c := public.pk_link();
   if c ? 'off' then return jsonb_build_object('err','off'); end if;
   select * into r from public.pk_book where id = p_id for update;
-  if r.id is null or r.st = 'no' or p_n is null then return jsonb_build_object('err','bad'); end if;
+  if r.id is null or r.st = 'no' or p_n is null or (r.st = 'wait' and r.n = 0) then return jsonb_build_object('err','bad'); end if;
   if r.mv >= 5 then return jsonb_build_object('err','many'); end if;
   z := r.d + r.days;
   if z <= (c->>'today')::date then return jsonb_build_object('err','bad'); end if;
