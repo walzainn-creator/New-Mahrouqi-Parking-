@@ -35,20 +35,23 @@ h1{margin:6px 0 2px;text-align:center;font-size:24px;font-weight:800}
 .bk{display:block;line-height:1.35}.bk+.bk{font-size:.82em;opacity:.85}.bg{display:block;font-size:26px;font-weight:800;direction:ltr;text-align:start;line-height:1.2}.wk{font-size:14px;color:#44558a;line-height:1.6}.emp{text-align:center;padding:36px 10px;color:#cfe3ff;font-size:18px}
 .msg{text-align:center;color:#ffd25e;font-size:14px;margin:6px 0}
 .du{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ffe3e0;color:#8f1d18;border-radius:14px;padding:8px 12px;font-weight:800}.du .am{font-size:26px;white-space:nowrap}.du small{display:block;font-weight:600;font-size:13px}.du.z{background:#d9f7e3;color:#0b6b35;justify-content:center;font-size:15px;padding:5px 12px}
+.sp.q{background:#c9962b;color:#1d1503}.sp.q small{color:#3a2a05}.sp.q b{font-size:44px}.sp.q b{font-size:22px!important;line-height:1.3;white-space:nowrap}.sp.no{background:#8f1d18}.hq{margin:14px 0 4px;font-size:19px;font-weight:800;color:#ffd25e;text-align:center}.pk2{grid-column:1/-1;display:grid;gap:8px;border-top:1px dashed #c8d6f0;padding-top:10px;font-weight:800}.pk2 .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pk2 button{border:0;border-radius:12px;background:#0b3d91;color:#fff;font:inherit;font-weight:800;min-height:54px;padding:6px 8px;cursor:pointer}.pk2 button.s{background:#e8eefb;color:#0b3d91}.pk2 button:disabled{opacity:.6}.pk2 input{width:100%;min-height:54px;border:2px solid #0b3d91;border-radius:12px;font:inherit;font-weight:800;padding:6px 10px;color:#10234a;background:#fff}.act{display:grid;gap:6px}.wd.e{background:#e8eefb;color:#0b3d91;min-height:44px}.wd{border:0;border-radius:12px;background:#12844a;color:#fff;font:inherit;font-weight:800;padding:8px 16px;min-height:52px;cursor:pointer}.wd.u{background:#e8eefb;color:#40507a}.wd:disabled{opacity:.6}.psp{font-size:15px;font-weight:700;color:#0b3d91}
 .ft{text-align:center;color:#8fb2ec;font-size:12px;margin-top:18px}
 </style></head><body><div class=w>
 <h1>🧽 قائمة الغسيل · গাড়ি ধোয়ার তালিকা</h1><div class=sub>مواقف المحروقي · AL MAHROUQI CAR PARKING</div>
 <div class=lang><button data-l=both class=on>العربية + বাংলা</button><button data-l=bn>বাংলা</button><button data-l=ar>العربية</button></div>
 <div class=bar><button id=nx aria-label=next>›</button><div class=dt id=dt><b id=dd></b><small id=dn></small><span class=rel id=rl></span><input type=date id=di></div><button id=pv aria-label=prev>‹</button></div>
-<div class=cnt><div class=n id=cn>0</div><div class=l id=cl></div></div>
+<div id=nq></div><div class=cnt><div class=n id=cn>0</div><div class=l id=cl></div></div>
 <div class=sum id=sm></div><div class=msg id=ms></div><div id=ls></div>
 <div class=ft>Design Wail Elzain</div></div>
 <script>
 (function(){
+/* تجريبي على الجهاز نفسه فقط */
+var DEMO=/\/parking2027\//.test(location.pathname),jg=function(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
 var cfg;try{cfg=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){cfg=null}
 var DOW_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],DOW_BN=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
 var TY={in:['غسيل داخلي','ভিতরের ধোয়া (ইনসাইড)'],out:['غسيل خارجي','বাইরের ধোয়া (আউটসাইড)'],all:['غسيل كامل (داخلي وخارجي)','পুরো ধোয়া (ভিতর ও বাইর)']};
-var $=function(i){return document.getElementById(i)},lang=localStorage.wl||'both',day='',data=[],err='';
+var $=function(i){return document.getElementById(i)},lang=localStorage.wl||'both',op='',seen=null,ax=null,day='',data=[],err='';
 function pad(n){return String(n).padStart(2,'0')}
 function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function muscat(){var n=new Date();return new Date(n.getTime()+(4*60+n.getTimezoneOffset())*60000)}
@@ -64,20 +67,46 @@ function wt(n){if(n.w&&TY[n.w])return n.w;var t=n.text||'';if(/داخل/.test(t)
 function render(){
  var ds=dow(day),r=rel(day);
  $('dd').textContent=fd(day);$('dn').innerHTML=both(ds[0],ds[1]);var rl=$('rl');rl.className='rel '+r[0];rl.innerHTML=both(r[1],r[2]);$('di').value=day;
- var L=data.filter(function(x){return x.d===day}).sort(function(a,b){return(a.t||'').localeCompare(b.t||'')||String(a.spot).localeCompare(String(b.spot),undefined,{numeric:true})});
+ var tq={};data.forEach(function(x){if(x.id&&x.d===day)tq[x.plate]=1});
+ var L=data.filter(function(x){return x.d===day&&(x.id?!!x.t||x.done:!tq[x.plate])}).sort(function(a,b){return(a.t||'99').localeCompare(b.t||'99')||String(a.spot).localeCompare(String(b.spot),undefined,{numeric:true})});
  var pend=L.filter(function(x){return!x.done}).length;
  $('cn').textContent=L.length;$('cl').innerHTML=bk('سيارة للغسيل','ধোয়ার গাড়ি');
  var c={in:0,out:0,all:0};L.forEach(function(x){var k=wt(x);if(k)c[k]++});
  $('sm').innerHTML=['in','out','all'].filter(function(k){return c[k]}).map(function(k){return'<span>'+c[k]+' × '+(both(TY[k][0],TY[k][1]))+'</span>'}).join('');
  $('ms').textContent=err;
+ var N=data.filter(function(x){return x.id&&!x.t&&!x.done&&x.d>=add(today(),-1)}).sort(function(a,b){return(a.d+(a.here?'':a.ct||'')).localeCompare(b.d+(b.here?'':b.ct||''))||a.q-b.q});
+ $('nq').innerHTML=N.length?'<div class=hq>🔔 '+both('حدد وقت الغسيل ('+N.length+')','ধোয়ার সময় ঠিক করুন ('+N.length+')')+'</div>'+N.map(card).join(''):'';
  if(!L.length){$('ls').innerHTML='<div class=emp>'+bk('لا توجد سيارات للغسيل في هذا اليوم','এই দিনে ধোয়ার কোনো গাড়ি নেই')+'</div>';return}
- $('ls').innerHTML=L.map(function(x){var k=wt(x),z=x.zone==='out'?'out-P ':(x.bb===true||x.bb==='true')?'BP ':'',nt=(x.text||'').trim();
+ $('ls').innerHTML=L.map(card).join('')
+}
+function tm(t){var h=+t.slice(0,2),m=t.slice(3,5),k=(h%12||12)+':'+m;return[k+(h<12?' ص':' م'),k+(h<12?' AM':' PM')]}
+function T2(t){var a=tm(t);return bk(a[0],a[1])}
+function dl2(d){var r=rel(d);return d===today()||d===add(today(),1)?[r[1],r[2]]:[dow(d)[0]+' '+fd(d).slice(0,5),dow(d)[1]+' '+fd(d).slice(0,5)]}
+function card(x){if(x.id)return cardT(x);var k=wt(x),z=x.zone==='out'?'out-P ':(x.bb===true||x.bb==='true')?'BP ':'',nt=(x.text||'').trim();
   var generic=/^(غسل|غسيل)( السيارة)?$/.test(nt)||nt===(k&&TY[k][0]);
-  return'<div class="c'+(x.done?' done':'')+'"><div class=sp><small>'+bk('الموقف','স্পট')+'</small><b>'+esc(z+x.spot)+'</b></div><div><div class=pl>'+esc(x.plate)+'</div>'
+  return'<div class="c'+(x.done?' done':'')+'">'+(x.q?'<div class="sp q"><small>'+bk('الدور','সিরিয়াল')+'</small><b>'+esc(x.q)+'</b></div>':'<div class=sp><small>'+bk('الموقف','স্পট')+'</small><b>'+esc(z+x.spot)+'</b></div>')+'<div><div class=pl>'+esc(x.plate)+'</div>'
+  +(x.q&&x.spot?'<div class=psp>🅿️ '+both('الموقف '+esc(z+x.spot),'স্পট '+esc(z+x.spot))+'</div>':'')
   +(k?'<span class="ty '+k+'">'+(both(TY[k][0],TY[k][1]))+'</span>':'')
   +(nt&&!generic?'<div class=nt>📝 '+esc(nt)+'</div>':'')+'</div>'
-  +'<div class=cd><div class=dd>'+bk('تاريخ الغسيل','ধোয়ার তারিখ')+'<span class=bg>'+fd(x.d)+'</span><div class=wk>'+both(ds[0],ds[1])+' · <b>'+both(r[1],r[2])+'</b>'+(x.t?' · '+esc(x.t):'')+'</div></div>'+(x.done?'<span class=ok>✔ '+both('تم','শেষ')+'</span>':'')+'</div>'+due(x)+'</div>'}).join('')
-}
+  +'<div class=cd><div class=dd>'+bk('تاريخ الغسيل','ধোয়ার তারিখ')+'<span class=bg>'+fd(x.d)+'</span><div class=wk>'+both(ds[0],ds[1])+' · <b>'+both(r[1],r[2])+'</b>'+(x.t?' · '+esc(x.t):'')+'</div></div>'+(x.done?'<span class=ok>✔ '+both('تم','শেষ')+'</span>':'')+(x.q?'<button class="wd'+(x.done?' u':'')+'" data-id="'+esc(x.id)+'" data-y="'+(x.done?'':1)+'">'+(x.done?bk('تراجع','ফিরিয়ে নিন'):bk('✔ تم الغسيل','✔ ধোয়া শেষ'))+'</button>':'')+'</div>'+due(x)+'</div>'}
+/* طلب عميل: موقع السيارة إن كانت في المواقف، أو ساعة وصولها إن كانت في الطريق، والعامل يحدد وقت الغسيل */
+function cardT(x){var k=wt(x)||'all',z=x.zone==='out'?'out-P ':(x.bb===true||x.bb==='true')?'BP ':'',nt=(x.text||'').trim(),cd=x.ct?dl2(x.cd):null,o=op===x.id||(!x.t&&!x.done),w=dl2(x.d),loc;
+ if(x.spot)loc='<div class=sp><small>'+bk('الموقف','স্পট')+'</small><b>'+esc(z+x.spot)+'</b></div>';
+ else if(x.here)loc='<div class="sp no"><small>'+bk('في المواقف','পার্কিংয়ে আছে')+'</small><b style="font-size:15px">'+bk('الرقم غير مسجل','স্পট নম্বর নেই')+'</b></div>';
+ else loc='<div class="sp q"><small>'+bk('سيصل','আসবে')+'</small><b>'+T2(x.ct||'00:00')+'</b><small>'+bk(cd?cd[0]:'',cd?cd[1]:'')+'</small></div>';
+ return'<div class="c'+(x.done?' done':'')+'">'+loc+'<div><div class=pl>'+esc(x.plate)+'</div><span class="ty '+k+'">'+both(TY[k][0],TY[k][1])+'</span>'+(nt?'<div class=nt>📝 '+esc(nt)+'</div>':'')+'</div>'
+ +(x.t?'<div class=cd><div class=dd>'+bk('وقت الغسيل','ধোয়ার সময়')+'<span class=bg style="direction:inherit">'+both(tm(x.t)[0],tm(x.t)[1])+'</span><div class=wk>'+both(w[0],w[1])+'</div></div><div class=act>'+(x.done?'<span class=ok>✔ '+both('تم','শেষ')+'</span>':'')+btn(x,x.done?'wait':'done',x.done?' u':'',x.done?bk('تراجع','ফিরিয়ে নিন'):bk('✔ تم الغسيل','✔ ধোয়া শেষ'))+(x.done?'':btn(x,'open',' e',bk('غيّر الوقت','সময় বদলান')))+'</div></div>':'')
+ +(o&&!x.done?pick(x):'')+due(x)+'</div>'}
+function btn(x,a,c,h){return'<button class="wd'+c+'" data-id="'+esc(x.id)+'" data-do="'+a+'">'+h+'</button>'}
+function hm(d){return pad(d.getHours())+':'+pad(d.getMinutes())}
+function pick(x){var n=muscat(),o=[],go=!x.spot&&!x.here&&x.ct,b=go?new Date(x.cd+'T'+x.ct):n;if(b<n){b=n;go=false}var q=function(m,A,B){var d=new Date(b.getTime()+m*6e4);if(m)d.setMinutes(Math.ceil(d.getMinutes()/5)*5);o.push('<button data-id="'+esc(x.id)+'" data-do=time data-d="'+ymd(d)+'" data-t="'+hm(d)+'">'+bk(A,B)+(m||go?'<span class=bk>'+both(tm(hm(d))[0],tm(hm(d))[1])+'</span>':'')+'</button>')};
+ q(0,go?'عند وصوله':'الآن',go?'আসার সাথে সাথে':'এখনই');q(30,go?'بعد وصوله بـ30 دقيقة':'بعد 30 دقيقة',go?'আসার ৩০ মিনিট পরে':'৩০ মিনিট পরে');q(60,go?'بعد وصوله بساعة':'بعد ساعة',go?'আসার ১ ঘণ্টা পরে':'১ ঘণ্টা পরে');q(120,go?'بعد وصوله بساعتين':'بعد ساعتين',go?'আসার ২ ঘণ্টা পরে':'২ ঘণ্টা পরে');
+ return'<div class=pk2>'+bk('متى تغسلها؟','কখন ধোবেন?')+'<div class=g>'+o.join('')+'</div>'+bk('أو اختر وقتًا آخر','অথবা অন্য সময় দিন')+'<div class=g><input type=date aria-label="date" value="'+(b<n?today():ymd(b))+'" min="'+today()+'" max="'+add(today(),14)+'"><input type=time aria-label="time" value="'+esc(x.t||'')+'"></div><button class=s data-id="'+esc(x.id)+'" data-do=pick>'+bk('احفظ هذا الوقت','এই সময় সংরক্ষণ করুন')+'</button></div>'}
+function beep(){try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}try{if(!ax||ax.state!=='running')return;[880,1175,1568].forEach(function(f,i){var o=ax.createOscillator(),g=ax.createGain(),t=ax.currentTime+i*.18;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g).connect(ax.destination);o.start(t);o.stop(t+.42)})}catch(e){}}
+document.addEventListener('pointerdown',function(){try{ax=ax||new(window.AudioContext||window.webkitAudioContext)();if(ax.state!=='running')ax.resume()}catch(e){}},true);
+/* لا تُعاد كتابة الشاشة والعامل يختار وقتًا */
+function busy(){var a=document.activeElement;return!!(a&&a.closest&&a.closest('.pk2')&&a.tagName==='INPUT')}
+function fresh(){var I=data.filter(function(x){return x.id&&!x.done}).map(function(x){return x.id});if(seen&&I.some(function(i){return seen.indexOf(i)<0}))beep();seen=I;if(!busy())render()}
 /* المتبقي = أجرة الموقف غير المدفوعة + رسوم التأخير (300 بيسة لليوم)، بنفس حساب التطبيق */
 function due(x){if(x.price===undefined)return'';var r3=function(n){return Math.round(n*1000)/1000},m=function(n){return n.toLocaleString('en',{maximumFractionDigits:3})},pr=+x.price||0,got=x.paidAmt!=null?+x.paidAmt||0:x.paid?pr:0,rm=r3(Math.max(0,pr-got)),l=0;
  if(x.ad){var e=new Date(x.ad+'T'+(x.at||'00:00'));e.setDate(e.getDate()+(+x.days||0));if(muscat()>e)l=Math.max(0,Math.round((new Date(today()+'T12:00')-new Date(ymd(e)+'T12:00'))/864e5))}
@@ -86,18 +115,29 @@ function due(x){if(x.price===undefined)return'';var r3=function(n){return Math.r
  var p=[];if(rm>0)p.push('<small>'+both('أجرة الموقف: '+m(rm),'পার্কিং: '+m(rm))+'</small>');if(fe>0)p.push('<small>'+both('رسوم التأخير: '+m(fe),'দেরির ফি: '+m(fe))+'</small>');
  return'<div class=du><div>'+bk('المبلغ المتبقي','বাকি টাকা')+p.join('')+'</div><div class=am>'+both(m(t)+' ر.ع',m(t)+' রিয়াল').replace(' · ','<br>')+'</div></div>'}
 function setDay(s){day=s;render();var el=document.querySelector('.dt');}
+async function act(b){var id=b.dataset.id,a=b.dataset.do,d=b.dataset.d||null,t=b.dataset.t||null,R=null;
+ if(a==='open'){op=op===id?'':id;return render()}
+ if(a==='pick'){var I=b.closest('.pk2').querySelectorAll('input');d=I[0].value;t=I[1].value;a='time';if(!d||!t||new Date(d+'T'+t)<new Date(muscat()-6e5)){err='اختر وقتًا صحيحًا · সঠিক সময় দিন';$('ms').textContent=err;$('ms').scrollIntoView({block:'center'});return}}
+ b.disabled=true;
+ try{if(DEMO){var l=jg('p27_turn'),x=l.find(function(x){return x.id===id});if(a==='time'&&l.some(function(k){return k.id!==id&&k.st==='wait'&&k.wd===d&&k.wt===t}))R={err:'taken'};else{if(a==='time'){x.wd=d;x.wt=t}else x.st=a;localStorage.setItem('p27_turn',JSON.stringify(l));R={ok:true}}}
+ else{var h={apikey:cfg.k,'Content-Type':'application/json'};if(/^eyJ/.test(cfg.k))h.Authorization='Bearer '+cfg.k;var r=await fetch(cfg.u+'/rest/v1/rpc/pk_wash_set',{method:'POST',headers:h,body:JSON.stringify({p_key:cfg.w,p_id:id,p_do:a,p_d:d,p_t:t})});if(r.ok)R=await r.json()}}catch(e){}
+ if(R&&R.ok){data.forEach(function(x){if(x.id!==id)return;if(a==='time'){x.d=d;x.t=t;day=d}else x.done=a==='done'});err='';op=''}
+ else err=R&&R.err==='taken'?'هذا الوقت محجوز لسيارة أخرى، اختر غيره · এই সময়ে অন্য গাড়ি আছে, অন্য সময় দিন':'لم يُحفظ، حاول مرة أخرى · সংরক্ষণ হয়নি, আবার চেষ্টা করুন';
+ render();if(err)$('ms').scrollIntoView({block:'center'})}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-do]');if(b&&!b.disabled)act(b)});
 async function load(){
+ if(DEMO){var W=jg('p27_wash');data=jg('p27_turn').filter(function(x){return x.st!=='no'}).map(function(x){var c=W.find(function(w){return w.plate===x.pl&&w.spot})||{};return Object.assign({},c,{id:x.id,q:x.q,plate:x.pl,d:x.wd||x.d,t:x.wt||'',text:x.nt||'',w:x.w||'all',here:!!x.here,cd:x.d,ct:x.t||'',done:x.st==='done'})}).concat(W.filter(function(w){return w.d}));fresh();return}
  if(!cfg||!cfg.u||!cfg.k||!cfg.w){err='الرابط غير صحيح · লিংক সঠিক নয়';render();return}
  try{var h={apikey:cfg.k,'Content-Type':'application/json'};if(/^eyJ/.test(cfg.k))h.Authorization='Bearer '+cfg.k;
   var r=await fetch(cfg.u+'/rest/v1/rpc/pk_wash',{method:'POST',headers:h,body:JSON.stringify({p_key:cfg.w}),cache:'no-store'});
   if(!r.ok)throw new Error('HTTP '+r.status);data=await r.json();try{localStorage.wd=JSON.stringify(data)}catch(e){}err=''}
  catch(e){err=navigator.onLine?'تعذّر التحديث · আপডেট করা যায়নি':'لا يوجد إنترنت — آخر نسخة محفوظة · ইন্টারনেট নেই — শেষ সংরক্ষিত তালিকা'}
- render()}
+ fresh()}
 try{data=JSON.parse(localStorage.wd||'[]')}catch(e){data=[]}
 day=today();
 $('pv').onclick=function(){setDay(add(day,-1))};$('nx').onclick=function(){setDay(add(day,1))};
 $('di').onchange=function(){if(this.value)setDay(this.value)};
 document.querySelectorAll('.lang button').forEach(function(b){b.classList.toggle('on',b.dataset.l===lang);b.onclick=function(){lang=b.dataset.l;try{localStorage.wl=lang}catch(e){}document.querySelectorAll('.lang button').forEach(function(x){x.classList.toggle('on',x===b)});render()}});
-render();load();setInterval(load,20000);document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+render();load();setInterval(load,10000);document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
 })();
 </script></body></html>
